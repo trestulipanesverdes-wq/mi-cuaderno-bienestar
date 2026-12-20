@@ -203,6 +203,7 @@ function switchTab(tabName) {
   document.querySelectorAll(".panel").forEach((p) => {
     p.classList.toggle("active", p.id === "tab-" + tabName);
   });
+  if (tabName === "recipes") renderRecipes();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1517,13 +1518,219 @@ function openLibraryModal() {
 }
 
 document.getElementById("sb-library").onclick = openLibraryModal;
-document.getElementById("btn-top-library").onclick = openLibraryModal;
-document.getElementById("hub-library-btn").onclick = openLibraryModal;
+document.getElementById("btn-open-drive-pdfs").onclick = openLibraryModal;
+document.getElementById("btn-top-recipes").onclick = () => switchTab("recipes");
+document.getElementById("hub-library-btn").onclick = () => switchTab("recipes");
 document.getElementById("btn-close-library").onclick = () => {
   document.getElementById("library-modal").classList.add("hidden");
 };
 document.getElementById("library-modal").onclick = (e) => {
   if (e.target.id === "library-modal") document.getElementById("library-modal").classList.add("hidden");
+};
+
+// =========================================================================
+// Native Visual Recipe Book (Desayunos / Comidas / Cenas + Drive Favorites)
+// =========================================================================
+let recipesDB = null;
+let curRecCat = "desayunos";
+let curRecFilter = "all";
+let favRecipeSet = new Set();
+let favDirty = false;
+let currentModalRecipe = null;
+
+function syncFavRecipesFromData() {
+  if (favDirty) return;
+  favRecipeSet = new Set();
+  const extras = (appData && appData.extras) || [];
+  const row = extras.find((it) => it.category === "Recetas" && it.detail === "Favoritas");
+  if (row && row.value && row.value !== "—") {
+    String(row.value).split(",").forEach((id) => {
+      const clean = id.trim();
+      if (clean) favRecipeSet.add(clean);
+    });
+  }
+}
+
+async function saveFavRecipes() {
+  favDirty = true;
+  setSync("saving", "Guardando favoritas...");
+  try {
+    const val = favRecipeSet.size ? Array.from(favRecipeSet).join(", ") : "—";
+    appData = await apiPost({
+      action: "saveExtra",
+      date: "Recetario",
+      category: "Recetas",
+      detail: "Favoritas",
+      value: val
+    });
+    favDirty = false;
+    setSync("", "Sincronizado con Drive");
+  } catch (err) {
+    favDirty = false;
+    setSync("error", err.message);
+  }
+}
+
+async function ensureRecipesLoaded() {
+  if (recipesDB) return recipesDB;
+  try {
+    const res = await fetch("./recipes/recipes.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    recipesDB = await res.json();
+    ["desayunos", "comidas", "cenas"].forEach((k) => {
+      const el = document.getElementById("rc-cnt-" + k);
+      if (el && recipesDB[k]) el.textContent = recipesDB[k].length + " recetas";
+    });
+  } catch (err) {
+    document.getElementById("rec-grid").innerHTML =
+      '<div class="card" style="color:var(--err);">No se pudo cargar el recetario: ' + esc(err.message) + '</div>';
+  }
+  return recipesDB;
+}
+
+function parseMinutes(timeStr) {
+  const m = String(timeStr || "").match(/(\d+)/);
+  return m ? Number(m[1]) : 99;
+}
+
+async function renderRecipes() {
+  syncFavRecipesFromData();
+  const db = await ensureRecipesLoaded();
+  if (!db) return;
+
+  const q = (document.getElementById("rec-search")?.value || "").trim().toLowerCase();
+  let list = [];
+  if (curRecFilter === "fav") {
+    // Show favorites across all 3 categories if Fav filter is active, or current category first
+    list = (db.desayunos || []).concat(db.comidas || [], db.cenas || []).filter((r) => favRecipeSet.has(r.id));
+  } else {
+    list = (db[curRecCat] || []).slice();
+  }
+
+  list = list.filter((r) => {
+    const fullTxt = (r.title + " " + r.badge + " " + r.tag + " " + r.prep + " " +
+      (r.ingredients || []).map((p) => p.join(" ")).join(" ")).toLowerCase();
+    if (q && !fullTxt.includes(q)) return false;
+    if (curRecFilter === "boniato" && !fullTxt.includes("boniato")) return false;
+    if (curRecFilter === "rapida" && parseMinutes(r.time) > 15) return false;
+    if (curRecFilter === "tupper" && !(fullTxt.includes("tupper") || fullTxt.includes("batch") || fullTxt.includes("lunes") || fullTxt.includes("martes") || fullTxt.includes("viernes") || fullTxt.includes("horno"))) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("rec-grid");
+  if (!list.length) {
+    grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;">' +
+      (curRecFilter === "fav"
+        ? "Todavía no has marcado recetas favoritas. Toca el corazón 🤍 en las que más te gusten."
+        : "No hay recetas que coincidan con ese filtro.") +
+    '</div>';
+    return;
+  }
+
+  grid.innerHTML = "";
+  list.forEach((r) => {
+    const isFav = favRecipeSet.has(r.id);
+    const card = document.createElement("article");
+    card.className = "rec-card";
+    card.innerHTML =
+      '<div class="rec-photo-wrap">' +
+        '<img src="' + esc(r.img) + '" alt="' + esc(r.title) + '" loading="lazy" />' +
+        (r.badge ? '<span class="rec-badge">' + esc(r.badge) + '</span>' : '') +
+        '<button type="button" class="rec-fav-btn" aria-label="Favorita">' + (isFav ? '❤️' : '🤍') + '</button>' +
+        '<div class="rec-macros-bar">' +
+          '<span>' + esc(r.kcal) + '</span>' +
+          '<span class="prot">' + esc(r.protein) + '</span>' +
+          '<span>⏱ ' + esc(r.time) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rec-card-body">' +
+        '<div>' +
+          '<div class="rec-tag">' + esc(r.tag) + '</div>' +
+          '<h3 class="rec-title">' + esc(r.title) + '</h3>' +
+        '</div>' +
+        '<div class="rec-foot">Ver ingredientes y paso a paso →</div>' +
+      '</div>';
+
+    card.querySelector(".rec-fav-btn").onclick = (ev) => {
+      ev.stopPropagation();
+      toggleFavRecipe(r.id);
+    };
+    card.onclick = () => openRecipeModal(r);
+    grid.appendChild(card);
+  });
+}
+
+function toggleFavRecipe(id) {
+  favDirty = true;
+  if (favRecipeSet.has(id)) favRecipeSet.delete(id);
+  else favRecipeSet.add(id);
+  renderRecipes();
+  if (currentModalRecipe && currentModalRecipe.id === id) {
+    document.getElementById("rm-fav-btn").textContent = favRecipeSet.has(id) ? "❤️ Favorita" : "🤍 Favorita";
+  }
+  saveFavRecipes();
+}
+
+function openRecipeModal(r) {
+  currentModalRecipe = r;
+  document.getElementById("rm-img").src = r.img;
+  document.getElementById("rm-img").alt = r.title;
+  document.getElementById("rm-tag").textContent = r.tag || r.badge || "";
+  document.getElementById("rm-title").textContent = r.title;
+  document.getElementById("rm-kcal").textContent = r.kcal;
+  document.getElementById("rm-prot").textContent = r.protein;
+  document.getElementById("rm-time").textContent = "⏱ " + r.time;
+  document.getElementById("rm-fav-btn").textContent = favRecipeSet.has(r.id) ? "❤️ Favorita" : "🤍 Favorita";
+  document.getElementById("rm-ings").innerHTML = (r.ingredients || []).map((pair) =>
+    '<li><strong>' + esc(pair[0]) + '</strong> ' + esc(pair[1]) + '</li>'
+  ).join("");
+  document.getElementById("rm-prep").textContent = r.prep || "";
+  const cBox = document.getElementById("rm-couple-box");
+  if (r.couple) {
+    document.getElementById("rm-couple").textContent = r.couple;
+    cBox.classList.remove("hidden");
+  } else {
+    cBox.classList.add("hidden");
+  }
+  document.getElementById("recipe-modal").classList.remove("hidden");
+}
+
+function closeRecipeModal() {
+  document.getElementById("recipe-modal").classList.add("hidden");
+}
+
+document.querySelectorAll(".rec-cat-btn").forEach((b) => {
+  b.onclick = () => {
+    curRecCat = b.dataset.rcat;
+    if (curRecFilter === "fav") {
+      curRecFilter = "all";
+      document.querySelectorAll(".rec-pill").forEach((p) => p.classList.toggle("active", p.dataset.rfilt === "all"));
+    }
+    document.querySelectorAll(".rec-cat-btn").forEach((x) => x.classList.toggle("active", x === b));
+    renderRecipes();
+  };
+});
+
+document.querySelectorAll(".rec-pill").forEach((b) => {
+  b.onclick = () => {
+    curRecFilter = b.dataset.rfilt;
+    document.querySelectorAll(".rec-pill").forEach((x) => x.classList.toggle("active", x === b));
+    renderRecipes();
+  };
+});
+
+document.getElementById("rec-search").oninput = () => renderRecipes();
+document.getElementById("rm-close").onclick = closeRecipeModal;
+document.getElementById("rm-close-bottom").onclick = closeRecipeModal;
+document.getElementById("recipe-modal").onclick = (e) => {
+  if (e.target.id === "recipe-modal") closeRecipeModal();
+};
+document.getElementById("rm-fav-btn").onclick = () => {
+  if (currentModalRecipe) toggleFavRecipe(currentModalRecipe.id);
+};
+document.getElementById("rm-go-shop").onclick = () => {
+  closeRecipeModal();
+  switchTab("shop");
 };
 
 document.getElementById("lib-add-form").onsubmit = async (e) => {
