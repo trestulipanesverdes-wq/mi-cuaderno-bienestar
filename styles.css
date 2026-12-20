@@ -268,18 +268,18 @@ body {
 /* Mobile Floating Bottom Dock */
 .bottom-nav {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 10px;
+  right: 10px;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 253, 249, 0.94);
+  background: rgba(255, 253, 249, 0.95);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: 22px;
   box-shadow: 0 8px 28px rgba(29, 27, 34, 0.12);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 6px;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 5px;
   z-index: 45;
 }
 @media (min-width: 860px) {
@@ -294,12 +294,12 @@ body {
   align-items: center;
   gap: 2px;
   padding: 6px 2px;
-  border-radius: 15px;
-  font-size: 10.5px;
+  border-radius: 14px;
+  font-size: 9.5px;
   font-weight: 700;
   cursor: pointer;
 }
-.bnav-btn .ico { font-size: 17px; line-height: 1.1; }
+.bnav-btn .ico { font-size: 16px; line-height: 1.1; }
 .bnav-btn.active {
   background: var(--cta-bg);
   color: #FFFFFF;
@@ -1106,3 +1106,159 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
   z-index: 70;
 }
 @media (min-width: 860px) { .toast { bottom: 26px; } }
+
+/* =========================================================================
+   Menstrual Cycle Glance Card & Dedicated Cycle View
+   ========================================================================= */
+.cycle-glance {
+  background: linear-gradient(135deg, #FFF8F6 0%, #FDF2F5 60%, #FFF7EE 100%);
+  border: 1px solid #F0D6DC;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.cycle-glance:hover { transform: translateY(-1px); border-color: #E28FA3; }
+
+.cg-left { flex: 1; min-width: 220px; }
+.cg-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.cg-phase-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.3px;
+}
+.cg-phase-pill.menstrual { background: #FBE3E8; color: #B42E4D; }
+.cg-phase-pill.folicular { background: #E3F4EA; color: #1F764A; }
+.cg-phase-pill.ovulacion { background: #FFF0D9; color: #C26B15; }
+.cg-phase-pill.lutea { background: #EFE8FA; color: #5D3B96; }
+.cg-phase-pill.empty { background: #F5E6EC; color: #9E3B5C; }
+
+.cg-title { font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+.cg-title em { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: 22px; color: #C24568; margin-left: 4px; }
+.cg-tip { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+.cg-mid { flex: 1; min-width: 210px; max-width: 340px; }
+.phase-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.phase-track {
+  position: relative;
+  height: 10px;
+  border-radius: 99px;
+  display: flex;
+  overflow: visible;
+  background: #EFE7E9;
+  gap: 2px;
+}
+.phase-seg { height: 100%; border-radius: 99px; opacity: 0.38; }
+.phase-seg.active { opacity: 1; }
+.phase-seg.s-mens { background: #D94E73; }
+.phase-seg.s-fol { background: #339966; }
+.phase-seg.s-ovu { background: #EC8B32; }
+.phase-seg.s-lut { background: #7D56C2; }
+.phase-dot {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  background: #1D1B22;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  transform: translate(-50%, -50%);
+  transition: left 0.3s ease;
+}
+
+.cg-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+@media (max-width: 680px) {
+  .cg-right { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+}
+.cg-next { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+/* Dedicated Cycle Tab */
+.cycle-hero {
+  background: linear-gradient(135deg, #5C223B 0%, #9E375D 55%, #D96B4B 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 14px;
+}
+.cycle-hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.cycle-hero-num {
+  font-family: var(--font-serif);
+  font-size: 52px;
+  line-height: 0.95;
+}
+.cycle-hero-sub { font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 6px; max-width: 440px; }
+
+.cycle-tips-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+@media (min-width: 680px) { .cycle-tips-grid { grid-template-columns: repeat(3, 1fr); } }
+.cycle-tip-pill {
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 15px;
+  padding: 11px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cycle-tip-pill strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #FFE38F; margin-bottom: 3px; }
+
+.cycle-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 640px) { .cycle-form-row { grid-template-columns: repeat(4, 1fr); } }
+.cycle-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.cycle-field input { width: 100%; }
+
+.symp-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.symp-chip {
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.symp-chip.on {
+  background: #FBE3E8;
+  border-color: #D94E73;
+  color: #A52849;
+}

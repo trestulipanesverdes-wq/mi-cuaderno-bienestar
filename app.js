@@ -311,6 +311,7 @@ function renderAll() {
   }
 
   renderOverview();
+  renderCycle();
   renderGym();
   renderBody();
   renderSteps();
@@ -739,6 +740,332 @@ function renderDiary() {
 }
 
 // =========================================================================
+// Menstrual Cycle Engine (Saved live in Google Sheet "✨ Hábitos y Extras")
+// =========================================================================
+const CYCLE_SYMPTOMS = [
+  "⚡ Energía alta",
+  "💧 Retención",
+  "🎈 Hinchazón",
+  "🍫 Antojos",
+  "🤕 Cólicos",
+  "😴 Más cansada",
+  "😊 Buen ánimo",
+  "✨ Sin molestias"
+];
+
+const PHASE_META = {
+  menstrual: {
+    key: "menstrual",
+    badge: "🩸 Fase Menstrual",
+    name: "Menstrual",
+    glance: "Renovación y calma · Escucha tu cuerpo, prioriza técnica y descanso; el peso suele bajar al soltar líquidos.",
+    gym: "Mantén rutina suave o modo Express si notas fatiga; cero presión por subir cargas.",
+    scale: "Sueltas la retención de la fase lútea: el peso suele normalizarse a partir del día 3–4.",
+    care: "Prioriza hidratación, proteína, hierro + vitamina C y descanso profundo."
+  },
+  folicular: {
+    key: "folicular",
+    badge: "🌱 Fase Folicular",
+    name: "Folicular",
+    glance: "Energía y fuerza en subida · Gran recuperación muscular y menos retención de líquidos.",
+    gym: "Momento ideal para entrenar con ganas, cuidar técnica y disfrutar de las progresiones.",
+    scale: "Es la semana más estable y fiel para pesarte y medir cintura sin distorsión hídrica.",
+    care: "Aprovecha el extra de claridad mental y buen humor; mantén tus pasos y proteína."
+  },
+  ovulacion: {
+    key: "ovulacion",
+    badge: "✨ Ovulación",
+    name: "Ovulación",
+    glance: "Pico de fuerza, vitalidad y confianza · Gran momento para empujar tus cargas.",
+    gym: "Suele ser tu ventana de máximo rendimiento en máquinas de fuerza (calienta bien articulaciones).",
+    scale: "Puede haber una micro-retención puntual de 1–2 días (0,3–0,5 kg) totalmente normal.",
+    care: "Mantén buena hidratación, fibra y comidas completas para sostener ese nivel de energía."
+  },
+  lutea: {
+    key: "lutea",
+    badge: "🌙 Fase Lútea",
+    name: "Lútea",
+    glance: "Paciencia con la báscula · La progesterona retiene agua (+0,5 a +1,5 kg temporales); NO es grasa.",
+    gym: "Sigue cumpliendo tus bloques aunque percibas algo más de esfuerzo; cada sesión suma igual.",
+    scale: "Es fisiológicamente normal subir algo de peso o notar hinchazón previa a la regla. No te desanimes.",
+    care: "Sube un punto el autocuidado: magnesio, buen descanso, hidratación y comidas saciantes con proteína."
+  }
+};
+
+let todaySymptoms = [];
+
+function parseLocalDate(isoStr) {
+  const m = String(isoStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function fmtShortDate(d) {
+  try {
+    return new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(d);
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
+function getCyclePeriods() {
+  const list = (appData && appData.extras) || [];
+  const rows = [];
+  list.forEach((it) => {
+    if (it.category !== "Ciclo" || it.detail !== "Inicio periodo") return;
+    if (String(it.value || "").trim().toLowerCase() === "anulado") return;
+    const dt = parseLocalDate(it.date);
+    if (!dt) return;
+    const lenMatch = String(it.value || "").match(/Ciclo\s+(\d+)/i);
+    const bleedMatch = String(it.value || "").match(/Regla\s+(\d+)/i);
+    rows.push({
+      iso: it.date,
+      dateObj: dt,
+      cycleLen: lenMatch ? Number(lenMatch[1]) : 28,
+      bleedLen: bleedMatch ? Number(bleedMatch[1]) : 5,
+      raw: String(it.value || "")
+    });
+  });
+  rows.sort((a, b) => a.dateObj - b.dateObj);
+  return rows;
+}
+
+function syncSymptomsFromData() {
+  const tk = todayKey();
+  const list = (appData && appData.extras) || [];
+  const match = list.find((it) => it.date === tk && it.category === "Ciclo" && it.detail === "Síntomas");
+  if (!match || !match.value || match.value === "—") {
+    todaySymptoms = [];
+  } else {
+    todaySymptoms = String(match.value).split(",").map((s) => s.trim()).filter(Boolean);
+  }
+}
+
+function buildPhaseTrackHTML(cycleLen, bleedLen, dayOfCycle) {
+  const cLen = Math.max(20, cycleLen || 28);
+  const bLen = Math.max(2, Math.min(bleedLen || 5, 10));
+  const ovuStart = Math.max(bLen + 2, cLen - 15);
+  const ovuEnd = Math.min(cLen - 10, ovuStart + 3);
+
+  const wMens = (bLen / cLen) * 100;
+  const wFol = ((ovuStart - 1 - bLen) / cLen) * 100;
+  const wOvu = ((ovuEnd - ovuStart + 1) / cLen) * 100;
+  const wLut = Math.max(10, 100 - wMens - wFol - wOvu);
+
+  let activePhase = "";
+  let dotPct = null;
+  if (dayOfCycle && dayOfCycle >= 1) {
+    const clampedDay = Math.min(dayOfCycle, cLen);
+    dotPct = Math.max(3, Math.min(97, ((clampedDay - 0.5) / cLen) * 100));
+    if (dayOfCycle <= bLen) activePhase = "menstrual";
+    else if (dayOfCycle < ovuStart) activePhase = "folicular";
+    else if (dayOfCycle <= ovuEnd) activePhase = "ovulacion";
+    else activePhase = "lutea";
+  }
+
+  return (
+    '<div class="phase-seg s-mens' + (activePhase === "menstrual" ? " active" : "") + '" style="width:' + wMens.toFixed(1) + '%"></div>' +
+    '<div class="phase-seg s-fol' + (activePhase === "folicular" ? " active" : "") + '" style="width:' + Math.max(5, wFol).toFixed(1) + '%"></div>' +
+    '<div class="phase-seg s-ovu' + (activePhase === "ovulacion" ? " active" : "") + '" style="width:' + Math.max(5, wOvu).toFixed(1) + '%"></div>' +
+    '<div class="phase-seg s-lut' + (activePhase === "lutea" ? " active" : "") + '" style="width:' + wLut.toFixed(1) + '%"></div>' +
+    (dotPct !== null ? '<div class="phase-dot" style="left:' + dotPct.toFixed(1) + '%"></div>' : '')
+  );
+}
+
+function renderCycle() {
+  syncSymptomsFromData();
+  const periods = getCyclePeriods();
+  const today = parseLocalDate(todayKey());
+
+  // Default form date to today if empty
+  const cyDateInput = document.getElementById("cy-date");
+  if (cyDateInput && !cyDateInput.value) cyDateInput.value = todayKey();
+
+  // Pick latest period on or before today
+  const pastPeriods = periods.filter((p) => p.dateObj <= today);
+  const latest = pastPeriods.length ? pastPeriods[pastPeriods.length - 1] : null;
+
+  const cgPill = document.getElementById("cg-pill");
+  const cgDayTxt = document.getElementById("cg-day-txt");
+  const cgTitle = document.getElementById("cg-title");
+  const cgTip = document.getElementById("cg-tip");
+  const cgNext = document.getElementById("cg-next");
+  const cgTrack = document.getElementById("cg-track");
+
+  const heroPhase = document.getElementById("cy-hero-phase");
+  const heroNext = document.getElementById("cy-hero-next");
+  const heroDay = document.getElementById("cy-hero-day");
+  const heroDesc = document.getElementById("cy-hero-desc");
+  const heroRing = document.getElementById("cy-hero-ring");
+  const heroTrack = document.getElementById("cy-hero-track");
+  const tipsGrid = document.getElementById("cy-tips-grid");
+
+  if (!latest) {
+    cgPill.className = "cg-phase-pill empty";
+    cgPill.textContent = "🌸 Ciclo menstrual";
+    cgDayTxt.textContent = "Sin fecha aún";
+    cgTitle.innerHTML = "Registra tu último periodo";
+    cgTip.textContent = "Verás tu fase actual de un vistazo y cómo influye en tu energía, entreno y báscula.";
+    cgNext.textContent = "Guardado en tu Excel";
+    cgTrack.innerHTML = buildPhaseTrackHTML(28, 5, null);
+
+    heroPhase.textContent = "🌸 Sin registrar aún";
+    heroNext.textContent = "";
+    heroDay.textContent = "Día —";
+    heroDesc.textContent = "Anota abajo la fecha en la que empezó tu última regla para ver tu fase actual, tu próxima fecha estimada y consejos adaptados.";
+    heroRing.innerHTML = buildRingSVG(0, 106, 9, "rgba(255,255,255,0.18)", "#FFE38F", "CICLO", "—");
+    heroTrack.innerHTML = buildPhaseTrackHTML(28, 5, null);
+    tipsGrid.innerHTML = "";
+  } else {
+    const cLen = latest.cycleLen || 28;
+    const bLen = latest.bleedLen || 5;
+    document.getElementById("cy-len").value = cLen;
+    document.getElementById("cy-bleed").value = bLen;
+
+    const diffDays = Math.round((today - latest.dateObj) / 86400000);
+    const dayOfCycle = diffDays + 1;
+    const ovuStart = Math.max(bLen + 2, cLen - 15);
+    const ovuEnd = Math.min(cLen - 10, ovuStart + 3);
+
+    let phase = PHASE_META.lutea;
+    if (dayOfCycle <= bLen) phase = PHASE_META.menstrual;
+    else if (dayOfCycle < ovuStart) phase = PHASE_META.folicular;
+    else if (dayOfCycle <= ovuEnd) phase = PHASE_META.ovulacion;
+
+    const nextDate = new Date(latest.dateObj.getTime());
+    nextDate.setDate(nextDate.getDate() + cLen);
+    const daysLeft = Math.round((nextDate - today) / 86400000);
+    const nextStr = daysLeft > 0
+      ? "Próximo periodo: en " + daysLeft + " día" + (daysLeft === 1 ? "" : "s") + " (" + fmtShortDate(nextDate) + ")"
+      : daysLeft === 0
+        ? "Periodo previsto hoy (" + fmtShortDate(nextDate) + ")"
+        : "Ciclo día " + dayOfCycle + " (+" + Math.abs(daysLeft) + " d sobre " + cLen + " d)";
+
+    // Overview Ribbon
+    cgPill.className = "cg-phase-pill " + phase.key;
+    cgPill.textContent = phase.badge;
+    cgDayTxt.textContent = "Inicio: " + fmtShortDate(latest.dateObj);
+    cgTitle.innerHTML = "Día " + dayOfCycle + " de " + cLen + " · <em>" + esc(phase.name) + "</em>";
+    cgTip.textContent = phase.glance;
+    cgNext.textContent = nextStr;
+    cgTrack.innerHTML = buildPhaseTrackHTML(cLen, bLen, dayOfCycle);
+
+    // Full Cycle Tab Hero
+    heroPhase.textContent = phase.badge;
+    heroNext.textContent = nextStr;
+    heroDay.textContent = "Día " + dayOfCycle + " / " + cLen;
+    heroDesc.textContent = phase.glance;
+    const pct = Math.min(100, Math.round((dayOfCycle / cLen) * 100));
+    heroRing.innerHTML = buildRingSVG(pct, 106, 9, "rgba(255,255,255,0.18)", "#FFE38F", phase.name.toUpperCase(), "D" + dayOfCycle);
+    heroTrack.innerHTML = buildPhaseTrackHTML(cLen, bLen, dayOfCycle);
+    tipsGrid.innerHTML =
+      '<div class="cycle-tip-pill"><strong>🏋️ Entreno</strong>' + esc(phase.gym) + '</div>' +
+      '<div class="cycle-tip-pill"><strong>⚖️ Báscula</strong>' + esc(phase.scale) + '</div>' +
+      '<div class="cycle-tip-pill"><strong>🌿 Autocuidado</strong>' + esc(phase.care) + '</div>';
+  }
+
+  // Symptoms chips
+  const sg = document.getElementById("cy-symp-grid");
+  sg.innerHTML = "";
+  CYCLE_SYMPTOMS.forEach((sym) => {
+    const isOn = todaySymptoms.includes(sym);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "symp-chip" + (isOn ? " on" : "");
+    btn.textContent = sym + (isOn ? " ✓" : "");
+    btn.onclick = () => toggleSymptom(sym);
+    sg.appendChild(btn);
+  });
+
+  // History table
+  const tb = document.getElementById("cy-history-tbody");
+  if (!periods.length) {
+    tb.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:16px;">Todavía no hay periodos registrados. Anota el primero arriba y se guardará en tu Excel.</td></tr>';
+  } else {
+    const rev = periods.slice().reverse();
+    tb.innerHTML = rev.map((p, idx) => {
+      const origIdx = periods.length - 1 - idx;
+      let spanTxt = p.cycleLen + " días (est.)";
+      if (origIdx < periods.length - 1) {
+        const realSpan = Math.round((periods[origIdx + 1].dateObj - p.dateObj) / 86400000);
+        spanTxt = "<b>" + realSpan + " días</b> (real)";
+      }
+      return '<tr><td><b>' + esc(fmtShortDate(p.dateObj)) + ' (' + esc(p.iso) + ')</b></td>' +
+        '<td>' + spanTxt + '</td>' +
+        '<td style="color:var(--muted);">' + esc(p.raw) + '</td>' +
+        '<td style="text-align:right;"><button class="btn-pill-soft cy-del" data-iso="' + esc(p.iso) + '" title="Eliminar registro">✕</button></td></tr>';
+    }).join("");
+    tb.querySelectorAll(".cy-del").forEach((b) => {
+      b.onclick = () => removePeriod(b.dataset.iso);
+    });
+  }
+}
+
+async function savePeriodStart(isoDate, cycleLen, bleedLen) {
+  if (!isoDate) return;
+  const val = "Ciclo " + (cycleLen || 28) + "d · Regla " + (bleedLen || 5) + "d";
+  setSync("saving", "Guardando ciclo en Excel...");
+  try {
+    appData = await apiPost({
+      action: "saveExtra",
+      date: isoDate,
+      category: "Ciclo",
+      detail: "Inicio periodo",
+      value: val
+    });
+    syncExtrasFromData();
+    setSync("", "Sincronizado con Drive");
+    showToast("🌸 Ciclo guardado en tu Excel");
+    renderAll();
+  } catch (err) {
+    setSync("error", err.message);
+  }
+}
+
+async function removePeriod(isoDate) {
+  setSync("saving", "Actualizando historial...");
+  try {
+    appData = await apiPost({
+      action: "saveExtra",
+      date: isoDate,
+      category: "Ciclo",
+      detail: "Inicio periodo",
+      value: "Anulado"
+    });
+    syncExtrasFromData();
+    setSync("", "Sincronizado con Drive");
+    showToast("Registro eliminado");
+    renderAll();
+  } catch (err) {
+    setSync("error", err.message);
+  }
+}
+
+async function toggleSymptom(sym) {
+  if (todaySymptoms.includes(sym)) {
+    todaySymptoms = todaySymptoms.filter((s) => s !== sym);
+  } else {
+    todaySymptoms = todaySymptoms.concat([sym]);
+  }
+  renderCycle();
+  setSync("saving", "Guardando síntomas...");
+  try {
+    appData = await apiPost({
+      action: "saveExtra",
+      date: todayKey(),
+      category: "Ciclo",
+      detail: "Síntomas",
+      value: todaySymptoms.length ? todaySymptoms.join(", ") : "—"
+    });
+    syncExtrasFromData();
+    setSync("", "Sincronizado con Drive");
+    renderCycle();
+  } catch (err) {
+    setSync("error", err.message);
+  }
+}
+
+// =========================================================================
 // Event Listeners
 // =========================================================================
 document.querySelectorAll(".sb-btn[data-tab], .bnav-btn[data-tab]").forEach((b) => {
@@ -748,6 +1075,20 @@ document.querySelectorAll(".sb-btn[data-tab], .bnav-btn[data-tab]").forEach((b) 
 document.querySelectorAll(".hub-tile[data-jump]").forEach((b) => {
   b.onclick = () => switchTab(b.dataset.jump);
 });
+
+document.getElementById("cycle-glance").onclick = () => switchTab("cycle");
+document.getElementById("btn-period-today").onclick = () => {
+  const len = Number(document.getElementById("cy-len").value) || 28;
+  const bleed = Number(document.getElementById("cy-bleed").value) || 5;
+  savePeriodStart(todayKey(), len, bleed);
+};
+document.getElementById("cycle-form").onsubmit = (e) => {
+  e.preventDefault();
+  const dt = document.getElementById("cy-date").value;
+  const len = Number(document.getElementById("cy-len").value) || 28;
+  const bleed = Number(document.getElementById("cy-bleed").value) || 5;
+  savePeriodStart(dt, len, bleed);
+};
 
 document.getElementById("olive-steps-card").onclick = () => switchTab("steps");
 document.getElementById("btn-quick-diary").onclick = () => switchTab("diary");

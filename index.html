@@ -56,6 +56,7 @@
       <div class="sb-group">
         <button class="sb-btn active" data-tab="overview" title="Resumen">✨</button>
         <button class="sb-btn" data-tab="gym" title="Entreno">🏋️</button>
+        <button class="sb-btn" data-tab="cycle" title="Ciclo Menstrual">🌸</button>
         <button class="sb-btn" data-tab="body" title="Báscula y Cintura">📊</button>
         <button class="sb-btn" data-tab="steps" title="Pasos (NEAT)">👟</button>
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
@@ -114,6 +115,28 @@
               <div class="glass-pill"><div class="gp-l">Músculo</div><div class="gp-v" id="gp-muscle">—</div></div>
               <div class="glass-pill"><div class="gp-l">Cintura</div><div class="gp-v" id="gp-waist">—</div></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Cycle At-a-Glance Ribbon -->
+        <div class="cycle-glance" id="cycle-glance" title="Abrir mi ciclo menstrual">
+          <div class="cg-left">
+            <div class="cg-top">
+              <span class="cg-phase-pill empty" id="cg-pill">🌸 Ciclo menstrual</span>
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);" id="cg-day-txt">Sin fecha aún</span>
+            </div>
+            <div class="cg-title" id="cg-title">Registra tu último periodo</div>
+            <div class="cg-tip" id="cg-tip">Verás tu fase actual de un vistazo y cómo influye en tu energía, entreno y báscula.</div>
+          </div>
+          <div class="cg-mid" id="cg-bar-wrap">
+            <div class="phase-bar-labels">
+              <span>🩸 Regla</span><span>🌱 Folicular</span><span>✨ Ovul.</span><span>🌙 Lútea</span>
+            </div>
+            <div class="phase-track" id="cg-track"></div>
+          </div>
+          <div class="cg-right">
+            <span class="cg-next" id="cg-next">Guardado en tu Excel</span>
+            <span class="btn-pill-soft" style="border-color:#E8BDC7;color:#9E375D;">Abrir ciclo →</span>
           </div>
         </div>
 
@@ -341,6 +364,82 @@
         </div>
         <div id="diary-list"></div>
       </section>
+
+      <!-- ===============================================================
+           TAB 5: 🌸 CICLO MENSTRUAL
+           =============================================================== -->
+      <section id="tab-cycle" class="panel">
+        <div class="section-head">
+          <h2>Tu ciclo <em>menstrual</em></h2>
+          <p>Todo se guarda automáticamente en la pestaña «✨ Hábitos y Extras» de tu Excel de Drive.</p>
+        </div>
+
+        <div class="cycle-hero">
+          <div class="cycle-hero-grid">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <span class="badge badge-glass" id="cy-hero-phase">🌸 Sin registrar</span>
+                <span style="font-size:12px;opacity:0.85;font-weight:700;" id="cy-hero-next"></span>
+              </div>
+              <div class="cycle-hero-num" id="cy-hero-day">Día —</div>
+              <div class="cycle-hero-sub" id="cy-hero-desc">Introduce la fecha de inicio de tu último periodo abajo para calcular tu fase actual, tu próxima regla y consejos de entreno y báscula.</div>
+            </div>
+            <div class="ring-wrap" id="cy-hero-ring"></div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="phase-bar-labels" style="color:rgba(255,255,255,0.8);">
+              <span>🩸 Menstrual</span><span>🌱 Folicular</span><span>✨ Ovulación</span><span>🌙 Lútea</span>
+            </div>
+            <div class="phase-track" id="cy-hero-track" style="background:rgba(255,255,255,0.2);"></div>
+          </div>
+
+          <div class="cycle-tips-grid" id="cy-tips-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="controls-top" style="margin-bottom:6px;">
+            <h3 style="font-size:15px;font-weight:800;">🩸 Registrar inicio de periodo</h3>
+            <button type="button" class="btn-pill-dark" id="btn-period-today" style="background:#C23B60;">🩸 Me ha bajado hoy</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">También puedes anotar la fecha de tu última regla (o ciclos anteriores) para ver tu fase real hoy.</p>
+          <form id="cycle-form" class="cycle-form-row">
+            <div class="cycle-field">
+              <label for="cy-date">Fecha de inicio</label>
+              <input type="date" id="cy-date" required />
+            </div>
+            <div class="cycle-field">
+              <label for="cy-len">Duración ciclo (días)</label>
+              <input type="number" id="cy-len" min="20" max="45" value="28" />
+            </div>
+            <div class="cycle-field">
+              <label for="cy-bleed">Días de regla</label>
+              <input type="number" id="cy-bleed" min="2" max="10" value="5" />
+            </div>
+            <div class="cycle-field" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn-primary" style="width:100%;">💾 Guardar en Excel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">
+            <span>💭 ¿Cómo notas el cuerpo hoy?</span>
+            <span class="badge badge-soft">Se guarda en tu Drive</span>
+          </div>
+          <div class="symp-grid" id="cy-symp-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker"><span>📅 Histórico de periodos (en tu Excel)</span></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Fecha inicio</th><th>Duración estimada / real</th><th>Detalles</th><th></th></tr></thead>
+              <tbody id="cy-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -348,6 +447,7 @@
   <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Menú móvil">
     <button class="bnav-btn active" data-tab="overview"><span class="ico">✨</span><span>Resumen</span></button>
     <button class="bnav-btn" data-tab="gym"><span class="ico">🏋️</span><span>Entreno</span></button>
+    <button class="bnav-btn" data-tab="cycle"><span class="ico">🌸</span><span>Ciclo</span></button>
     <button class="bnav-btn" data-tab="body"><span class="ico">📊</span><span>Cuerpo</span></button>
     <button class="bnav-btn" data-tab="steps"><span class="ico">👟</span><span>Pasos</span></button>
     <button class="bnav-btn" data-tab="diary"><span class="ico">💛</span><span>Diario</span></button>
