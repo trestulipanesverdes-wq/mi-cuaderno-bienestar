@@ -312,6 +312,8 @@ function renderAll() {
 
   renderOverview();
   renderCycle();
+  renderWeeklyBulletin();
+  renderLibrary();
   renderGym();
   renderBody();
   renderSteps();
@@ -588,6 +590,7 @@ function renderGym() {
             '<div class="wt-val"><div class="wt-kg">' + esc(String(ex.weight).replace(".", ",")) + ' kg</div><div class="wt-reps">3 × ' + esc(ex.reps[0]) + '</div></div>' +
             '<button class="wt-btn w-inc" aria-label="Subir peso">+</button>' +
           '</div>' +
+          '<button type="button" class="timer-mini-btn" title="Iniciar descanso">⏱️</button>' +
           '<button class="st-btn' + (isDone ? ' done' : isExp ? ' express' : '') + '">' + (isDone ? '✓ Hecho' : isExp ? '⚡ Express' : '○ Pendiente') + '</button>' +
         '</div>' +
       '</div>' +
@@ -599,6 +602,10 @@ function renderGym() {
         '</div>' +
       '</details>';
 
+    const defaultRest = ((curBlock === "infA" || curBlock === "infB") && idx <= 1) ? 120 : (idx >= 4 ? 60 : 90);
+    card.querySelector(".timer-mini-btn").onclick = () => {
+      startRestTimer(defaultRest, ex.name);
+    };
     card.querySelector(".st-btn").onclick = () => {
       const next = ex.status === "Pendiente" ? "✓ Hecho" : (ex.status === "✓ Hecho" ? "⚡ Express" : "Pendiente");
       pushExercise(curBlock, ex.row, next, null);
@@ -1251,6 +1258,323 @@ window.addEventListener("appinstalled", () => {
   document.getElementById("btn-install").classList.add("hidden");
 });
 
+// =========================================================================
+// Feature #2: Gym Rest Timer (60s / 90s / 120s + Soft Chime + Vibration)
+// =========================================================================
+let restEndMs = 0;
+let restTotalSec = 90;
+let restInterval = null;
+
+function fmtClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+}
+
+function playSoftChime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    [523.25, 659.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const t0 = ctx.currentTime + i * 0.18;
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.48);
+    });
+  } catch {}
+}
+
+function updateRestUI() {
+  const rem = (restEndMs - Date.now()) / 1000;
+  const bar = document.getElementById("rest-bar");
+  const clock = document.getElementById("rest-clock");
+  const fill = document.getElementById("rest-prog-fill");
+  if (rem <= 0) {
+    stopRestTimer(true);
+    return;
+  }
+  clock.textContent = fmtClock(rem);
+  const pct = Math.max(0, Math.min(100, ((restTotalSec - rem) / restTotalSec) * 100));
+  fill.style.width = pct.toFixed(1) + "%";
+  bar.classList.add("running");
+}
+
+function startRestTimer(seconds, label) {
+  restTotalSec = Math.max(15, Number(seconds) || 90);
+  restEndMs = Date.now() + restTotalSec * 1000;
+  document.getElementById("rest-title").textContent = label ? "⏱️ Descanso · " + label : "⏱️ Descanso en marcha";
+  document.getElementById("rest-sub").textContent = "Respira hondo · Te aviso al terminar";
+  document.getElementById("rest-add").classList.remove("hidden");
+  document.getElementById("rest-stop").classList.remove("hidden");
+  document.querySelectorAll(".rest-pill[data-sec]").forEach((p) => {
+    p.classList.toggle("active", Number(p.dataset.sec) === restTotalSec);
+  });
+  clearInterval(restInterval);
+  updateRestUI();
+  restInterval = setInterval(updateRestUI, 250);
+}
+
+function stopRestTimer(finished) {
+  clearInterval(restInterval);
+  restInterval = null;
+  restEndMs = 0;
+  const bar = document.getElementById("rest-bar");
+  bar.classList.remove("running");
+  document.getElementById("rest-add").classList.add("hidden");
+  document.getElementById("rest-stop").classList.add("hidden");
+  document.querySelectorAll(".rest-pill[data-sec]").forEach((p) => p.classList.remove("active"));
+  document.getElementById("rest-prog-fill").style.width = finished ? "100%" : "0%";
+  document.getElementById("rest-clock").textContent = finished ? "00:00" : "01:30";
+  if (finished) {
+    document.getElementById("rest-title").textContent = "✅ ¡Descanso terminado!";
+    document.getElementById("rest-sub").textContent = "A por tu siguiente serie 💪";
+    playSoftChime();
+    if (navigator.vibrate) { try { navigator.vibrate([180, 90, 180]); } catch {} }
+    showToast("⏱️ ¡Descanso listo! A por la siguiente serie 💪");
+  } else {
+    document.getElementById("rest-title").textContent = "⏱️ Cronómetro de descanso";
+    document.getElementById("rest-sub").textContent = "Toca un tiempo o el reloj en cada ejercicio";
+  }
+}
+
+document.querySelectorAll(".rest-pill[data-sec]").forEach((b) => {
+  b.onclick = () => startRestTimer(Number(b.dataset.sec), "");
+});
+document.getElementById("rest-add").onclick = () => {
+  if (!restEndMs) return;
+  restEndMs += 15000;
+  restTotalSec += 15;
+  updateRestUI();
+  showToast("+15 segundos");
+};
+document.getElementById("rest-stop").onclick = () => stopRestTimer(false);
+
+// =========================================================================
+// Feature #5: Weekly Bulletin Summary Card ("Tu boletín del domingo")
+// =========================================================================
+function renderWeeklyBulletin() {
+  if (!appData) return;
+  const fmtInt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const wk = nextPending.week || 1;
+  const isSunday = new Date().getDay() === 0;
+  document.getElementById("bul-week-badge").textContent =
+    (isSunday ? "✨ Domingo · " : "") + "Semana " + (wk < 10 ? "0" + wk : wk);
+
+  // 1. Gym this week
+  let doneBlocks = 0;
+  let totalTon = 0;
+  ["infA", "supA", "infB", "supB"].forEach((k) => {
+    const exs = (appData.blocks && appData.blocks[k] && appData.blocks[k][wk]) || [];
+    let c = 0;
+    exs.forEach((e) => {
+      if (e.status === "✓ Hecho" || e.status === "⚡ Express") {
+        c++;
+        totalTon += e.weight * (e.reps[0] + e.reps[1] + e.reps[2]);
+      }
+    });
+    if (c >= 4) doneBlocks++;
+  });
+  document.getElementById("bul-gym").textContent = doneBlocks + " / 4";
+  document.getElementById("bul-gym-sub").textContent = totalTon > 0
+    ? fmtInt(totalTon) + " kg movidos" : "Semana recién abierta";
+
+  // 2. Steps
+  const stepGoal = (appData.meta && appData.meta.stepGoal) || 8000;
+  const sws = (appData.stepWeeks || []).filter((s) => s.avg > 0);
+  const lastSw = sws.length ? sws[sws.length - 1] : null;
+  const stepPct = lastSw ? Math.round((lastSw.avg / stepGoal) * 100) : 0;
+  document.getElementById("bul-steps").textContent = lastSw ? fmtInt(lastSw.avg) + "/d" : "—";
+  document.getElementById("bul-steps-sub").textContent = lastSw
+    ? stepPct + "% de tu meta (" + lastSw.label + ")" : "Registra tus pasos";
+
+  // 3. Habits & Water last 7 days
+  const today = parseLocalDate(todayKey());
+  const extras = appData.extras || [];
+  let habitChecks = 0;
+  const waterDays = [];
+  extras.forEach((it) => {
+    const dt = parseLocalDate(it.date);
+    if (!dt) return;
+    const diff = Math.round((today - dt) / 86400000);
+    if (diff < 0 || diff > 6) return;
+    if (it.category === "Hábito" && it.value === "✓") habitChecks++;
+    if (it.category === "Agua") {
+      const v = parseFloat(String(it.value).replace(",", "."));
+      if (!isNaN(v) && v > 0) waterDays.push(v);
+    }
+  });
+  const avgWater = waterDays.length
+    ? (waterDays.reduce((a, b) => a + b, 0) / waterDays.length) : 0;
+  document.getElementById("bul-habits").textContent = habitChecks + " checks";
+  document.getElementById("bul-water-sub").textContent = avgWater > 0
+    ? "Agua media: " + avgWater.toFixed(2).replace(".", ",") + " L/d"
+    : "Toca el vaso para registrar agua";
+
+  // 4. Body + Cycle context
+  const logs = getRealBodyLogs();
+  let bodyVal = "—";
+  if (logs.length >= 2) {
+    const delta = +(logs[logs.length - 1].weight - logs[0].weight).toFixed(2);
+    bodyVal = (delta > 0 ? "+" : "") + String(delta).replace(".", ",") + " kg";
+  } else if (logs.length === 1) {
+    bodyVal = String(logs[0].weight).replace(".", ",") + " kg";
+  }
+  const periods = getCyclePeriods().filter((p) => p.dateObj <= today);
+  let cySub = appData.latestWaist ? "Cintura: " + String(appData.latestWaist).replace(".", ",") + " cm" : "Sin ciclo aún";
+  if (periods.length) {
+    const lp = periods[periods.length - 1];
+    const dCycle = Math.round((today - lp.dateObj) / 86400000) + 1;
+    const cLen = lp.cycleLen || 28;
+    const bLen = lp.bleedLen || 5;
+    const ovuStart = Math.max(bLen + 2, cLen - 15);
+    const ovuEnd = Math.min(cLen - 10, ovuStart + 3);
+    const pName = dCycle <= bLen ? "Menstrual" : dCycle < ovuStart ? "Folicular" : dCycle <= ovuEnd ? "Ovulación" : "Lútea";
+    cySub = "Ciclo D" + dCycle + " (" + pName + ")" + (appData.latestWaist ? " · " + String(appData.latestWaist).replace(".", ",") + " cm" : "");
+  }
+  document.getElementById("bul-body").textContent = bodyVal;
+  document.getElementById("bul-cycle-sub").textContent = cySub;
+
+  // Dynamic editorial verdict
+  const totalSessions = appData.completedSessions || 0;
+  const constancia = getRealConstancia();
+  let verdict = "Llevas " + totalSessions + " sesiones acumuladas con una constancia del " + constancia + "%. ";
+  if (doneBlocks >= 4) {
+    verdict += "¡Semana completa al 100%! Tu cuerpo y tu mente están respondiendo a la constancia.";
+  } else if (doneBlocks >= 2) {
+    verdict += "Vas con un ritmo estupendo esta semana (" + doneBlocks + "/4 bloques): cada sesión protege tu masa muscular y tu ánimo.";
+  } else {
+    verdict += "Semana lista para sumar bloques a tu ritmo — recuerda que hasta el modo Express mantiene viva tu racha.";
+  }
+  document.getElementById("bul-verdict").textContent = verdict;
+}
+
+// =========================================================================
+// Feature #6: Private Recipes & Guides Library (Stored in Google Drive Sheet)
+// =========================================================================
+function getLibraryItems() {
+  const extras = (appData && appData.extras) || [];
+  const items = [];
+  extras.forEach((it) => {
+    if (it.category !== "Biblioteca") return;
+    const url = String(it.value || "").trim();
+    if (!url.startsWith("https://")) return;
+    items.push({ title: String(it.detail || "Documento"), url });
+  });
+  return items;
+}
+
+function renderLibrary() {
+  const box = document.getElementById("lib-list");
+  if (!box) return;
+  const items = getLibraryItems();
+  const pdfs = (appData && appData.meta && appData.meta.pdfs) || {};
+  const gymKeys = Object.keys(BLOCK_META).filter((k) => pdfs[k]);
+
+  let html = "";
+  if (items.length) {
+    html += '<div class="lib-section-lbl">🍽️ Recetarios Visuales y Guías Holísticas</div>';
+    html += items.map((it) =>
+      '<a class="lib-item" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
+        '<div class="lib-item-main"><div><div class="lib-item-title">' + esc(it.title) + '</div>' +
+        '<div class="lib-item-sub">Abrir en Google Drive</div></div></div>' +
+        '<span style="font-weight:800;color:var(--primary);">↗</span>' +
+      '</a>'
+    ).join("");
+  } else {
+    html += '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:12.5px;color:var(--muted);margin-bottom:8px;">' +
+      'Todavía no has vinculado tus Recetarios PDF en tu Drive. Abre el enlace rápido de activación que te he pasado en el chat (o añade un enlace abajo) y quedarán guardados en todos tus dispositivos.' +
+    '</div>';
+  }
+
+  if (gymKeys.length) {
+    html += '<div class="lib-section-lbl">🏋️ Manuales Visuales de Técnica (Gym)</div>';
+    html += gymKeys.map((k) =>
+      '<a class="lib-item" href="' + esc(pdfs[k]) + '" target="_blank" rel="noopener">' +
+        '<div class="lib-item-main"><div><div class="lib-item-title">📖 ' + esc(BLOCK_META[k].name) + ' · ' + esc(BLOCK_META[k].focus) + '</div>' +
+        '<div class="lib-item-sub">Guía visual de máquinas paso a paso</div></div></div>' +
+        '<span style="font-weight:800;color:var(--primary);">↗</span>' +
+      '</a>'
+    ).join("");
+  }
+  box.innerHTML = html;
+}
+
+function openLibraryModal() {
+  renderLibrary();
+  document.getElementById("library-modal").classList.remove("hidden");
+}
+
+document.getElementById("sb-library").onclick = openLibraryModal;
+document.getElementById("btn-top-library").onclick = openLibraryModal;
+document.getElementById("hub-library-btn").onclick = openLibraryModal;
+document.getElementById("btn-close-library").onclick = () => {
+  document.getElementById("library-modal").classList.add("hidden");
+};
+document.getElementById("library-modal").onclick = (e) => {
+  if (e.target.id === "library-modal") document.getElementById("library-modal").classList.add("hidden");
+};
+
+document.getElementById("lib-add-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const title = document.getElementById("lib-title").value.trim();
+  const url = document.getElementById("lib-url").value.trim();
+  if (!title || !url.startsWith("https://")) return;
+  setSync("saving", "Guardando enlace en Drive...");
+  try {
+    appData = await apiPost({
+      action: "saveExtra",
+      date: "Biblioteca",
+      category: "Biblioteca",
+      detail: title,
+      value: url
+    });
+    e.target.reset();
+    setSync("", "Sincronizado con Drive");
+    showToast("📖 Enlace guardado en tu Drive");
+    renderLibrary();
+  } catch (err) {
+    setSync("error", err.message);
+  }
+};
+
+async function importPendingLibraryLinks() {
+  const raw = sessionStorage.getItem("bienestar_pending_lib");
+  if (!raw) return;
+  sessionStorage.removeItem("bienestar_pending_lib");
+  let list = [];
+  try { list = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(list) || !list.length) return;
+  setSync("saving", "Vinculando tus Recetarios en Drive...");
+  try {
+    for (const item of list) {
+      if (!item || !item.t || !item.u || !String(item.u).startsWith("https://")) continue;
+      appData = await apiPost({
+        action: "saveExtra",
+        date: "Biblioteca",
+        category: "Biblioteca",
+        detail: String(item.t),
+        value: String(item.u)
+      });
+    }
+    setSync("", "Sincronizado con Drive");
+    renderAll();
+    openLibraryModal();
+    showToast("📖 ¡Recetarios y guías guardados en tu Drive!");
+  } catch (err) {
+    setSync("error", err.message);
+  }
+}
+
 // Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -1265,18 +1589,37 @@ if ("serviceWorker" in navigator) {
 
   const params = new URLSearchParams(window.location.search);
   const apiParam = params.get("api");
+  const libParam = params.get("lib");
+  let shouldCleanUrl = false;
+
   if (apiParam && apiParam.startsWith("https://script.google.com/")) {
     document.getElementById("cfg-url").value = apiParam;
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
+    shouldCleanUrl = true;
+  }
+  if (libParam) {
+    try {
+      let b64 = libParam.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const jsonStr = new TextDecoder("utf-8").decode(bytes);
+      const parsed = JSON.parse(jsonStr);
+      if (Array.isArray(parsed) && parsed.length) {
+        sessionStorage.setItem("bienestar_pending_lib", JSON.stringify(parsed));
+      }
+    } catch {}
+    shouldCleanUrl = true;
+  }
+  if (shouldCleanUrl && window.history && window.history.replaceState) {
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   const cfg = getConfig();
   if (cfg.url && cfg.pin) {
     showApp();
-    loadData();
+    loadData().then(() => importPendingLibraryLinks());
   } else {
     showSetup("");
   }
 })();
+

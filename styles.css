@@ -1262,3 +1262,159 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
   border-color: #D94E73;
   color: #A52849;
 }
+
+/* =========================================================================
+   Feature #2: Gym Rest Timer Bar & Quick Exercise Timer Button
+   ========================================================================= */
+.rest-bar {
+  background: var(--hero-bg);
+  color: #FFFFFF;
+  border-radius: 18px;
+  padding: 13px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rest-bar.running {
+  position: sticky;
+  top: 10px;
+  z-index: 35;
+}
+.rest-left { display: flex; align-items: center; gap: 12px; }
+.rest-clock {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--lime);
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+.rest-meta { font-size: 12px; color: rgba(255,255,255,0.82); }
+.rest-meta strong { display: block; color: #FFFFFF; font-size: 13px; }
+.rest-presets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rest-pill {
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.12);
+  color: #FFFFFF;
+  border-radius: 99px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rest-pill:hover { background: rgba(255,255,255,0.22); }
+.rest-pill.active { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
+.rest-pill.stop { background: rgba(217,78,115,0.32); border-color: rgba(255,180,196,0.4); }
+.rest-prog {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,0.16);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.rest-prog-fill {
+  height: 100%;
+  background: var(--lime);
+  transition: width 0.3s linear;
+}
+.timer-mini-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--primary-pale);
+  color: var(--primary-dark);
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.timer-mini-btn:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+/* =========================================================================
+   Feature #5: Editorial Weekly Summary Bulletin Card
+   ========================================================================= */
+.bulletin-card {
+  background: linear-gradient(135deg, #FFFDF9 0%, #FAF5EC 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.bulletin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+@media (min-width: 720px) {
+  .bulletin-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.bul-tile {
+  background: var(--card-pure);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 12px;
+}
+.bul-tile .bt-l { font-size: 11px; font-weight: 700; color: var(--muted); }
+.bul-tile .bt-v { font-family: var(--font-serif); font-size: 27px; line-height: 1.1; color: var(--ink); margin-top: 4px; }
+.bul-tile .bt-s { font-size: 11px; color: var(--primary); font-weight: 700; margin-top: 3px; }
+.bulletin-verdict {
+  background: var(--primary-pale);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  line-height: 1.45;
+}
+
+/* =========================================================================
+   Feature #6: 2x2 Hub Grid + Recipes & Guides Library Modal
+   ========================================================================= */
+.hub-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.lib-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 10px 0 14px;
+  max-height: 54vh;
+  overflow-y: auto;
+}
+.lib-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.lib-item:hover { border-color: var(--primary); transform: translateY(-1px); }
+.lib-item-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lib-item-title { font-size: 13.5px; font-weight: 800; }
+.lib-item-sub { font-size: 11px; color: var(--muted); }
+.lib-section-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--muted);
+  margin: 8px 0 4px;
+}

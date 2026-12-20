@@ -62,6 +62,7 @@
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
+        <button class="sb-btn" id="sb-library" title="Recetarios y Guías PDF">📖</button>
         <a id="sb-sheet-link" class="sb-btn hidden" href="#" target="_blank" rel="noopener" title="Abrir mi Excel en Drive">📄</a>
         <button class="sb-btn" id="sb-settings" title="Ajustes y colores">⚙️</button>
       </div>
@@ -74,6 +75,7 @@
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
           <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+          <button class="btn-pill-soft" id="btn-top-library">📖 Recetarios</button>
           <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener">📄 Excel</a>
           <button class="btn-pill-soft" id="btn-refresh">↻</button>
           <button class="btn-pill-soft" id="btn-settings">⚙️</button>
@@ -205,20 +207,28 @@
               <span>🧭 Tu centro de bienestar</span>
               <span style="font-size:11px;font-weight:700;color:var(--primary);">Todo en un lugar</span>
             </div>
-            <div class="hub-triptych">
+            <div class="hub-grid-4">
               <button class="hub-tile" data-jump="gym">
                 <div>
                   <span class="hub-ico" style="background:var(--primary-pale);">🏋️</span>
                   <h4>Entreno</h4>
-                  <p>Máquinas, pesos y manuales PDF</p>
+                  <p>Máquinas y pesos</p>
                 </div>
                 <span class="hub-go">Abrir →</span>
+              </button>
+              <button class="hub-tile" id="hub-library-btn">
+                <div>
+                  <span class="hub-ico" style="background:var(--accent-pale);">📖</span>
+                  <h4>Recetarios</h4>
+                  <p>Desayunos, comidas y guías</p>
+                </div>
+                <span class="hub-go">Ver PDFs →</span>
               </button>
               <button class="hub-tile" data-jump="body">
                 <div>
                   <span class="hub-ico" style="background:var(--ok-pale);">📊</span>
                   <h4>Cuerpo</h4>
-                  <p>Curva de peso, músculo y cintura</p>
+                  <p>Curva y cintura</p>
                 </div>
                 <span class="hub-go">Ver →</span>
               </button>
@@ -226,7 +236,7 @@
                 <div>
                   <span class="hub-ico" style="background:var(--gold-pale);">💛</span>
                   <h4>Diario</h4>
-                  <p>Energía, sueño y autocuidado</p>
+                  <p>Ánimo y autocuidado</p>
                 </div>
                 <span class="hub-go">Escribir →</span>
               </button>
@@ -236,6 +246,37 @@
               <span id="anchor-quote-txt">Cargando tu diario...</span>
             </div>
           </div>
+        </div>
+
+        <!-- Feature #5: Weekly Bulletin Summary Card -->
+        <div class="bulletin-card" id="weekly-bulletin">
+          <div class="card-kicker" style="margin-bottom:4px;">
+            <span>📈 Resumen de tu semana · Boletín</span>
+            <span class="badge badge-soft" id="bul-week-badge">Semana activa</span>
+          </div>
+          <div class="bulletin-grid">
+            <div class="bul-tile">
+              <div class="bt-l">🏋️ Fuerza semanal</div>
+              <div class="bt-v" id="bul-gym">—</div>
+              <div class="bt-s" id="bul-gym-sub">Tonelaje movido</div>
+            </div>
+            <div class="bul-tile">
+              <div class="bt-l">👟 Pasos (NEAT)</div>
+              <div class="bt-v" id="bul-steps">—</div>
+              <div class="bt-s" id="bul-steps-sub">% de tu meta</div>
+            </div>
+            <div class="bul-tile">
+              <div class="bt-l">💧 Hábitos &amp; Agua (7d)</div>
+              <div class="bt-v" id="bul-habits">—</div>
+              <div class="bt-s" id="bul-water-sub">Media de hidratación</div>
+            </div>
+            <div class="bul-tile">
+              <div class="bt-l">📊 Evolución &amp; Ciclo</div>
+              <div class="bt-v" id="bul-body">—</div>
+              <div class="bt-s" id="bul-cycle-sub">Contexto hormonal</div>
+            </div>
+          </div>
+          <div class="bulletin-verdict" id="bul-verdict">Calculando tu boletín semanal...</div>
         </div>
       </section>
 
@@ -263,6 +304,26 @@
           </div>
           <div class="prog-track"><div id="sess-bar" class="prog-fill" style="width:0%"></div></div>
         </div>
+
+        <!-- Feature #2: Gym Rest Timer Bar -->
+        <div class="rest-bar" id="rest-bar">
+          <div class="rest-left">
+            <div class="rest-clock" id="rest-clock">01:30</div>
+            <div class="rest-meta">
+              <strong id="rest-title">⏱️ Cronómetro de descanso</strong>
+              <span id="rest-sub">Toca un tiempo o el reloj en cada ejercicio</span>
+            </div>
+          </div>
+          <div class="rest-presets">
+            <button type="button" class="rest-pill" data-sec="60">60s</button>
+            <button type="button" class="rest-pill" data-sec="90">90s</button>
+            <button type="button" class="rest-pill" data-sec="120">120s</button>
+            <button type="button" class="rest-pill hidden" id="rest-add">+15s</button>
+            <button type="button" class="rest-pill stop hidden" id="rest-stop">✕ Parar</button>
+          </div>
+          <div class="rest-prog"><div class="rest-prog-fill" id="rest-prog-fill" style="width:0%"></div></div>
+        </div>
+
         <div id="ex-list"><div class="loading-box">⏳ Leyendo tus bloques desde Google Drive...</div></div>
 
         <div class="card" id="manuals-box" style="display:none;">
@@ -488,6 +549,27 @@
           🔌 Cambiar enlace o PIN en este dispositivo
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE RECETARIOS VISUALES Y GUÍAS (Feature #6) -->
+  <div id="library-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 style="font-size:17px;font-weight:800;">📖 Mis Recetarios y Guías</h3>
+        <button class="btn-pill-soft" id="btn-close-library">✕ Cerrar</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tus PDFs visuales y guías de Google Drive a 1 toque (guardados de forma privada en tu Excel).</p>
+      <div class="lib-list" id="lib-list"></div>
+
+      <details style="margin-top:8px;font-size:12px;">
+        <summary style="cursor:pointer;font-weight:700;color:var(--primary);">+ Añadir otro PDF o enlace de Drive</summary>
+        <form id="lib-add-form" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+          <input type="text" id="lib-title" placeholder="Nombre (ej. 🍰 Postres saludables)" required />
+          <input type="url" id="lib-url" placeholder="https://drive.google.com/..." required />
+          <button type="submit" class="btn-primary">💾 Guardar enlace en mi Drive</button>
+        </form>
+      </details>
     </div>
   </div>
 
