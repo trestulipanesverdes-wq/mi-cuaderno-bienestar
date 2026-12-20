@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#2F5D50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bienestar" />
+  <title>Mi Cuaderno de Bienestar</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- PANTALLA DE CONEXIÓN INICIAL (solo se pide 1 vez por dispositivo) -->
+  <div id="setup-view" class="setup-shell hidden">
+    <div class="setup-card">
+      <img src="./icons/icon-192.png" alt="Icono" class="setup-icon" />
+      <h2>Conecta tu Cuaderno de Drive</h2>
+      <p>Tus datos viven siempre en tu Google Drive privado. Conecta tu enlace de Apps Script y tu PIN una sola vez en este dispositivo.</p>
+
+      <div id="setup-err" class="setup-err hidden"></div>
+
+      <form id="setup-form">
+        <div class="field">
+          <label for="cfg-url">Enlace de tu Google Apps Script (acaba en /exec)</label>
+          <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" required />
+        </div>
+        <div class="field">
+          <label for="cfg-pin">Tu PIN personal</label>
+          <input type="password" id="cfg-pin" inputmode="text" autocomplete="current-password" placeholder="Introduce tu PIN" required />
+        </div>
+        <button type="submit" class="btn-primary" id="cfg-submit" style="width:100%;padding:12px;">
+          🔗 Conectar con mi Google Drive
+        </button>
+      </form>
+
+      <div class="setup-note">
+        🔒 <strong>Privacidad total:</strong> el enlace y el PIN se guardan únicamente en la memoria local de este móvil u ordenador. Esta web no almacena ningún dato tuyo.
+      </div>
+    </div>
+  </div>
+
+  <!-- APP PRINCIPAL -->
+  <div id="app-view" class="wrap hidden">
+    <div class="card header">
+      <div class="header-main">
+        <div class="kicker" id="hdr-kicker">Conectado a tu Google Drive</div>
+        <h1 id="hdr-title">🌿 Mi Cuaderno de Bienestar</h1>
+        <div class="sub" id="hdr-sub">Sincronización en vivo con tu hoja de cálculo</div>
+      </div>
+      <div class="header-right">
+        <div class="kpi-mini"><div class="lbl">Sesiones</div><div class="val" id="hdr-sessions">—</div></div>
+        <div class="kpi-mini"><div class="lbl">Constancia</div><div class="val" id="hdr-const">—</div></div>
+        <button class="icon-btn" id="btn-settings" title="Ajustes y colores" aria-label="Ajustes">⚙️</button>
+      </div>
+    </div>
+
+    <div class="sync-bar">
+      <span id="sync-pill" class="sync-pill">⏳ Cargando datos...</span>
+      <div class="sync-actions">
+        <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+        <a id="btn-open-sheet" class="btn-secondary hidden" href="#" target="_blank" rel="noopener">📄 Abrir Excel</a>
+        <button class="btn-secondary" id="btn-refresh">↻ Actualizar</button>
+      </div>
+    </div>
+
+    <!-- Navegación en ordenador -->
+    <div class="tabs-desktop">
+      <button class="tab-btn active" data-tab="gym">🏋️ Entreno</button>
+      <button class="tab-btn" data-tab="body">📊 Báscula y Cintura</button>
+      <button class="tab-btn" data-tab="steps">👟 Pasos (NEAT)</button>
+      <button class="tab-btn" data-tab="diary">💛 Cómo me siento</button>
+    </div>
+
+    <!-- TAB 1: GYM -->
+    <div id="tab-gym" class="panel active">
+      <div class="card">
+        <div class="controls-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="week-select"></select>
+            <span id="week-badge" style="font-size:12px;font-weight:700;color:var(--primary);"></span>
+          </div>
+          <a id="manual-link" class="manual-link hidden" href="#" target="_blank" rel="noopener">📖 Manual Visual PDF ↗</a>
+        </div>
+        <div class="block-grid" id="block-grid"></div>
+        <div class="prog-meta">
+          <span id="sess-status">Cargando...</span>
+          <span id="sess-vol">0 kg</span>
+        </div>
+        <div class="prog-track"><div id="sess-bar" class="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div id="ex-list"><div class="loading-box">⏳ Leyendo tus bloques desde Google Drive...</div></div>
+    </div>
+
+    <!-- TAB 2: BODY -->
+    <div id="tab-body" class="panel">
+      <div class="kpi-grid-4">
+        <div class="kpi-card"><div class="k-lbl">Peso actual</div><div class="k-val" id="b-weight">—</div><div class="k-sub" id="b-goal-sub">Meta</div></div>
+        <div class="kpi-card"><div class="k-lbl">Masa muscular</div><div class="k-val" id="b-muscle">—</div><div class="k-sub">Nivel muscular</div></div>
+        <div class="kpi-card"><div class="k-lbl">Cintura actual</div><div class="k-val" id="b-waist">—</div><div class="k-sub">Zona sana (&lt;80 cm)</div></div>
+        <div class="kpi-card"><div class="k-lbl">IMC actual</div><div class="k-val" id="b-imc">—</div><div class="k-sub">Referencia &lt;25</div></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:14px;margin-bottom:8px;">Curva semanal de peso</h2>
+        <div id="weight-svg" style="overflow-x:auto;"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:14px;margin-bottom:8px;">Histórico de mediciones</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Fecha</th><th>Peso</th><th>Músculo</th><th>Grasa %</th><th>Agua %</th><th>Notas</th></tr></thead>
+            <tbody id="body-tbody"></tbody>
+          </table>
+        </div>
+        <form id="body-form" class="form-grid">
+          <input type="text" id="bf-date" placeholder="Fecha (ej. 03/01/27)" required />
+          <input type="number" step="0.05" id="bf-weight" placeholder="Peso (kg)" required />
+          <input type="number" step="0.1" id="bf-muscle" placeholder="Músculo (kg)" />
+          <input type="number" step="0.1" id="bf-fat" placeholder="Grasa (%)" />
+          <input type="number" step="0.5" id="bf-waist" placeholder="Cintura (cm)" />
+          <input type="text" id="bf-note" placeholder="Nota breve (opcional)" style="grid-column: span 2;" />
+          <button type="submit" class="btn-primary" style="grid-column: span 2;">+ Guardar medición en Drive</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: STEPS -->
+    <div id="tab-steps" class="panel">
+      <div class="card">
+        <h2 style="font-size:14px;margin-bottom:8px;">Media diaria de pasos por semana</h2>
+        <div id="steps-svg" style="overflow-x:auto;"></div>
+      </div>
+      <div class="card">
+        <div class="controls-top">
+          <h2 style="font-size:14px;">Anotar pasos día a día (se guarda en Drive)</h2>
+          <select id="steps-week-select"></select>
+        </div>
+        <div class="days-grid" id="days-grid"></div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="steps-summary" style="font-size:12.5px;font-weight:700;color:var(--primary-dark);"></span>
+          <button class="btn-primary" id="btn-save-steps">💾 Guardar semana en Drive</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DIARY -->
+    <div id="tab-diary" class="panel">
+      <div class="card">
+        <h2 style="font-size:15px;margin-bottom:4px;">💛 Cómo me siento · Tu ancla para días flojos</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Todo lo que escribas aquí se guarda directamente en tu hoja de Google Drive.</p>
+        <div class="mood-row" id="mood-row">
+          <button type="button" class="mood-chip active" data-m="💛 Autocuidado">💛 Autocuidado</button>
+          <button type="button" class="mood-chip" data-m="⚡ Energía alta">⚡ Energía alta</button>
+          <button type="button" class="mood-chip" data-m="🌙 Buen descanso">🌙 Buen descanso</button>
+          <button type="button" class="mood-chip" data-m="🧠 Mente fresca">🧠 Mente fresca</button>
+          <button type="button" class="mood-chip" data-m="🌧️ Día flojo (cumplí)">🌧️ Día flojo (cumplí)</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);">Semana:</label>
+          <select id="diary-week"></select>
+        </div>
+        <textarea id="diary-text" rows="3" style="width:100%;" placeholder="Escribe cómo te sientes hoy con las comidas, tu cuerpo, tu sueño o tu ánimo..."></textarea>
+        <div style="text-align:right;margin-top:8px;">
+          <button class="btn-primary" id="btn-save-diary">💛 Guardar en mi diario de Drive</button>
+        </div>
+      </div>
+      <div id="diary-list"></div>
+    </div>
+  </div>
+
+  <!-- Navegación inferior en móvil -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="bnav-btn active" data-tab="gym"><span class="ico">🏋️</span><span>Entreno</span></button>
+    <button class="bnav-btn" data-tab="body"><span class="ico">📊</span><span>Cuerpo</span></button>
+    <button class="bnav-btn" data-tab="steps"><span class="ico">👟</span><span>Pasos</span></button>
+    <button class="bnav-btn" data-tab="diary"><span class="ico">💛</span><span>Diario</span></button>
+  </nav>
+
+  <!-- MODAL DE AJUSTES -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:16px;">⚙️ Ajustes y estilo</h3>
+        <button class="btn-secondary" id="btn-close-settings">✕ Cerrar</button>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🎨 Elige tus colores</div>
+      <div class="theme-grid">
+        <button class="theme-opt" data-theme="sage">
+          <div class="swatch-row"><span class="swatch" style="background:#2F5D50"></span><span class="swatch" style="background:#C4684B"></span></div>
+          Verde Salvia
+        </button>
+        <button class="theme-opt" data-theme="coral">
+          <div class="swatch-row"><span class="swatch" style="background:#E05A7A"></span><span class="swatch" style="background:#F07F3B"></span></div>
+          Rosa &amp; Naranja
+        </button>
+        <button class="theme-opt" data-theme="ocean">
+          <div class="swatch-row"><span class="swatch" style="background:#2B627A"></span><span class="swatch" style="background:#D47A53"></span></div>
+          Azul Calma
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-secondary" id="btn-copy-device-link" style="justify-content:center;padding:10px;">
+          📋 Copiar enlace rápido para PC / otro móvil
+        </button>
+        <a id="modal-sheet-link" class="btn-secondary hidden" href="#" target="_blank" rel="noopener" style="justify-content:center;padding:10px;">
+          📄 Abrir mi hoja de cálculo en Google Drive
+        </a>
+        <button class="btn-danger" id="btn-disconnect">
+          🔌 Cambiar enlace o PIN en este dispositivo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
