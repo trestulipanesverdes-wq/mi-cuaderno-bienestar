@@ -1,12 +1,12 @@
-const CACHE_NAME = "bienestar-pwa-v3";
+const CACHE_NAME = "bienestar-pwa-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-v2-192.png",
+  "./icons/icon-v2-512.png"
 ];
 
 self.addEventListener("install", (event) => {
