@@ -1,4 +1,4 @@
-const CACHE_NAME = "bienestar-pwa-v1";
+const CACHE_NAME = "bienestar-pwa-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -29,8 +29,6 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first for app shell so visual/feature updates arrive immediately,
-// with cache fallback for offline resilience and PWA installability.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;

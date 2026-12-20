@@ -1,14 +1,14 @@
 {
   "name": "Mi Cuaderno de Bienestar",
   "short_name": "Bienestar",
-  "description": "Tu cuaderno interactivo de entrenamiento, progreso y autocuidado conectado con tu Google Drive.",
+  "description": "Tu panel editorial de salud, entrenamiento, hidratación y autocuidado conectado con tu Google Drive.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F6F3EC",
-  "theme_color": "#2F5D50",
+  "background_color": "#F3EEE6",
+  "theme_color": "#262040",
   "icons": [
     {
       "src": "./icons/icon-192.png",
