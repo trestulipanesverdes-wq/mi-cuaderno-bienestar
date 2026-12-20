@@ -1531,9 +1531,12 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
    ========================================================================= */
 .rec-cat-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   margin-bottom: 12px;
+}
+@media (min-width: 600px) {
+  .rec-cat-bar { grid-template-columns: repeat(4, 1fr); }
 }
 .rec-cat-btn {
   border: 1.5px solid var(--border);

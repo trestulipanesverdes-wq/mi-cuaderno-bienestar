@@ -1577,9 +1577,9 @@ async function ensureRecipesLoaded() {
     const res = await fetch("./recipes/recipes.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
     recipesDB = await res.json();
-    ["desayunos", "comidas", "cenas"].forEach((k) => {
+    ["desayunos", "almuerzos", "comidas", "cenas"].forEach((k) => {
       const el = document.getElementById("rc-cnt-" + k);
-      if (el && recipesDB[k]) el.textContent = recipesDB[k].length + " recetas";
+      if (el && recipesDB[k]) el.textContent = recipesDB[k].length + (k === "almuerzos" ? " ideas" : " recetas");
     });
   } catch (err) {
     document.getElementById("rec-grid").innerHTML =
@@ -1601,8 +1601,7 @@ async function renderRecipes() {
   const q = (document.getElementById("rec-search")?.value || "").trim().toLowerCase();
   let list = [];
   if (curRecFilter === "fav") {
-    // Show favorites across all 3 categories if Fav filter is active, or current category first
-    list = (db.desayunos || []).concat(db.comidas || [], db.cenas || []).filter((r) => favRecipeSet.has(r.id));
+    list = (db.desayunos || []).concat(db.almuerzos || [], db.comidas || [], db.cenas || []).filter((r) => favRecipeSet.has(r.id));
   } else {
     list = (db[curRecCat] || []).slice();
   }
@@ -1613,7 +1612,7 @@ async function renderRecipes() {
     if (q && !fullTxt.includes(q)) return false;
     if (curRecFilter === "boniato" && !fullTxt.includes("boniato")) return false;
     if (curRecFilter === "rapida" && parseMinutes(r.time) > 15) return false;
-    if (curRecFilter === "tupper" && !(fullTxt.includes("tupper") || fullTxt.includes("batch") || fullTxt.includes("lunes") || fullTxt.includes("martes") || fullTxt.includes("viernes") || fullTxt.includes("horno"))) return false;
+    if (curRecFilter === "tupper" && !(fullTxt.includes("tupper") || fullTxt.includes("batch") || fullTxt.includes("lunes") || fullTxt.includes("martes") || fullTxt.includes("viernes") || fullTxt.includes("horno") || fullTxt.includes("tarro") || fullTxt.includes("trabajo"))) return false;
     return true;
   });
 
@@ -1687,7 +1686,7 @@ function openRecipeModal(r) {
   document.getElementById("rm-prep").textContent = r.prep || "";
   const cBox = document.getElementById("rm-couple-box");
   if (r.couple) {
-    document.getElementById("rm-couple").textContent = r.couple;
+    cBox.innerHTML = '<strong>' + (r.cat === "almuerzos" ? "💡 Tip práctico:" : "👥 Versión para dos:") + '</strong> ' + esc(r.couple);
     cBox.classList.remove("hidden");
   } else {
     cBox.classList.add("hidden");
