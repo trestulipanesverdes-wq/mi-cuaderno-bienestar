@@ -258,6 +258,7 @@ function syncExtrasFromData() {
       todayHabits[item.detail] = item.value === "✓";
     }
   });
+  syncShopFromData();
 }
 
 async function loadData() {
@@ -314,6 +315,7 @@ function renderAll() {
   renderCycle();
   renderWeeklyBulletin();
   renderLibrary();
+  renderShop();
   renderGym();
   renderBody();
   renderSteps();
@@ -1574,6 +1576,345 @@ async function importPendingLibraryLinks() {
     setSync("error", err.message);
   }
 }
+
+// =========================================================================
+// Shopping List / Smart Pantry (Saved live in Google Sheet "✨ Hábitos y Extras")
+// =========================================================================
+const SHOP_STORES = [
+  {
+    key: "fruteria",
+    title: "🥦 Frutería",
+    items: [
+      "Boniato", "Patatas", "Patatas baby", "Aguacates", "Tomates / cherry",
+      "Brotes / espinacas", "Brócoli", "Calabacín", "Pimientos", "Champiñones / setas",
+      "Judías verdes", "Cebollas", "Puerros", "Zanahorias", "Pepino",
+      "Calabaza", "Espárragos", "Alcachofas", "Berenjena", "Limones",
+      "Ajos", "Eneldo / hierbas", "Mandarinas / naranjas", "Manzanas / peras",
+      "Plátanos", "Kiwis", "Frutos rojos"
+    ]
+  },
+  {
+    key: "pescaderia",
+    title: "🐟 Pescadería",
+    items: [
+      "Salmón", "Merluza", "Lubina / dorada", "Gambas peladas", "Mejillones / pulpo"
+    ]
+  },
+  {
+    key: "carniceria",
+    title: "🥩 Carnicería",
+    items: [
+      "Pechuga / contramuslo pollo", "Pechuga / solomillo pavo",
+      "Carne picada / hamburguesas", "Filete de ternera",
+      "Jamón serrano", "Pechuga de pavo ≥90%"
+    ]
+  },
+  {
+    key: "mercadona",
+    title: "🛒 Mercadona (Despensa y Lácteos)",
+    items: [
+      "Huevos L", "Yogur griego natural", "Skyr / yogur proteico",
+      "Queso fresco / cottage", "Queso feta / rallado", "Leche / bebida almendra",
+      "Atún / caballa natural", "Lentejas cocidas", "Garbanzos cocidos", "Alubias cocidas",
+      "Arroz integral / quinoa", "Ñoquis", "Pan 100% integral", "Tortillas integrales",
+      "Copos de avena", "Pimientos asados", "Pisto natural / tomate triturado",
+      "Hummus", "Encurtidos / aceitunas / gildas", "Maíz para palomitas",
+      "Frutos secos naturales", "Aceite de oliva (AOVE)", "Vinagre / especias / pimentón",
+      "Café / infusiones"
+    ]
+  }
+];
+
+let shopNeedSet = new Set(); // key: "storeKey::itemName"
+let shopCustomItems = [];    // [{ store: "mercadona", name: "..." }]
+let shopOnlyMarked = false;
+let shopSaveTimer = null;
+let shopDirty = false;
+let shopResetArmed = false;
+let shopResetTimer = null;
+
+function shopId(storeKey, name) {
+  return storeKey + "::" + name;
+}
+
+function syncShopFromData() {
+  if (shopDirty) return;
+  shopNeedSet = new Set();
+  shopCustomItems = [];
+  const extras = (appData && appData.extras) || [];
+
+  const extraRow = extras.find((it) => it.category === "Compra" && it.detail === "Productos extra");
+  if (extraRow && extraRow.value && extraRow.value !== "—") {
+    String(extraRow.value).split("|").forEach((part) => {
+      const idx = part.indexOf(":");
+      if (idx <= 0) return;
+      const st = part.slice(0, idx).trim();
+      const nm = part.slice(idx + 1).trim();
+      if (st && nm) shopCustomItems.push({ store: st, name: nm });
+    });
+  }
+
+  const needRow = extras.find((it) => it.category === "Compra" && it.detail === "Falta por comprar");
+  if (needRow && needRow.value && needRow.value !== "—" && needRow.value !== "Todo comprado") {
+    const titleToKey = {};
+    SHOP_STORES.forEach((s) => {
+      titleToKey[s.key] = s.key;
+      titleToKey[s.title.replace(/^[^\wÁÉÍÓÚÑ]+/i, "").split("(")[0].trim().toLowerCase()] = s.key;
+    });
+    String(needRow.value).split("|").forEach((seg) => {
+      const idx = seg.indexOf(":");
+      if (idx <= 0) return;
+      const rawStore = seg.slice(0, idx).trim().toLowerCase();
+      const storeKey = titleToKey[rawStore] || "mercadona";
+      seg.slice(idx + 1).split(",").forEach((nm) => {
+        const clean = nm.trim();
+        if (clean) shopNeedSet.add(shopId(storeKey, clean));
+      });
+    });
+  }
+}
+
+function serializeShopNeed() {
+  const parts = [];
+  SHOP_STORES.forEach((st) => {
+    const allNames = st.items.concat(shopCustomItems.filter((c) => c.store === st.key).map((c) => c.name));
+    const marked = allNames.filter((nm) => shopNeedSet.has(shopId(st.key, nm)));
+    if (marked.length) {
+      const shortName = st.title.replace(/^[^\wÁÉÍÓÚÑ]+/i, "").split("(")[0].trim();
+      parts.push(shortName + ": " + marked.join(", "));
+    }
+  });
+  return parts.length ? parts.join(" | ") : "Todo comprado";
+}
+
+function serializeShopCustom() {
+  return shopCustomItems.length
+    ? shopCustomItems.map((c) => c.store + ":" + c.name).join(" | ")
+    : "—";
+}
+
+function scheduleSaveShop() {
+  shopDirty = true;
+  clearTimeout(shopSaveTimer);
+  setSync("saving", "Guardando compra en Drive...");
+  shopSaveTimer = setTimeout(async () => {
+    try {
+      appData = await apiPost({
+        action: "saveExtra",
+        date: "Despensa",
+        category: "Compra",
+        detail: "Falta por comprar",
+        value: serializeShopNeed()
+      });
+      shopDirty = false;
+      setSync("", "Sincronizado con Drive");
+    } catch (err) {
+      shopDirty = false;
+      setSync("error", err.message);
+    }
+  }, 600);
+}
+
+async function saveShopCustomAndNeed() {
+  shopDirty = true;
+  clearTimeout(shopSaveTimer);
+  setSync("saving", "Guardando producto en Drive...");
+  try {
+    await apiPost({
+      action: "saveExtra",
+      date: "Despensa",
+      category: "Compra",
+      detail: "Productos extra",
+      value: serializeShopCustom()
+    });
+    appData = await apiPost({
+      action: "saveExtra",
+      date: "Despensa",
+      category: "Compra",
+      detail: "Falta por comprar",
+      value: serializeShopNeed()
+    });
+    shopDirty = false;
+    setSync("", "Sincronizado con Drive");
+    renderShop();
+  } catch (err) {
+    shopDirty = false;
+    setSync("error", err.message);
+  }
+}
+
+function renderShop() {
+  const totalMarked = shopNeedSet.size;
+
+  // Update top badge & counter
+  const topBadge = document.getElementById("top-shop-count");
+  if (topBadge) {
+    topBadge.textContent = String(totalMarked);
+    topBadge.classList.toggle("hidden", totalMarked === 0);
+  }
+  const pill = document.getElementById("shop-count-pill");
+  if (pill) {
+    pill.textContent = totalMarked === 1 ? "1 producto marcado" : totalMarked + " productos marcados";
+  }
+
+  const filterTxt = (document.getElementById("shop-filter")?.value || "").trim().toLowerCase();
+  const onlyBtn = document.getElementById("btn-shop-only-marked");
+  if (onlyBtn) {
+    onlyBtn.textContent = shopOnlyMarked ? "✓ Solo marcados (ver todos)" : "Ver solo marcados";
+    onlyBtn.style.background = shopOnlyMarked ? "var(--primary-pale)" : "";
+  }
+
+  const container = document.getElementById("shop-stores-list");
+  if (!container) return;
+  container.innerHTML = "";
+
+  SHOP_STORES.forEach((st) => {
+    const customs = shopCustomItems.filter((c) => c.store === st.key).map((c) => c.name);
+    const combined = st.items.map((n) => ({ name: n, custom: false }))
+      .concat(customs.map((n) => ({ name: n, custom: true })));
+
+    const visible = combined.filter((it) => {
+      if (filterTxt && !it.name.toLowerCase().includes(filterTxt)) return false;
+      if (shopOnlyMarked && !shopNeedSet.has(shopId(st.key, it.name))) return false;
+      return true;
+    });
+
+    if (!visible.length && (filterTxt || shopOnlyMarked)) return;
+
+    const markedInStore = combined.filter((it) => shopNeedSet.has(shopId(st.key, it.name))).length;
+    const card = document.createElement("div");
+    card.className = "shop-store-card";
+    card.innerHTML =
+      '<div class="shop-store-head">' +
+        '<span class="shop-store-title">' + esc(st.title) + '</span>' +
+        '<span class="badge ' + (markedInStore ? 'badge-soft' : '') + '" style="' + (markedInStore ? '' : 'color:var(--muted);') + '">' +
+          (markedInStore ? markedInStore + ' falta' + (markedInStore === 1 ? '' : 'n') : 'Completo') +
+        '</span>' +
+      '</div>' +
+      '<div class="shop-chips"></div>';
+
+    const chipsWrap = card.querySelector(".shop-chips");
+    visible.forEach((it) => {
+      const id = shopId(st.key, it.name);
+      const isNeed = shopNeedSet.has(id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shop-chip" + (isNeed ? " need" : "");
+      btn.innerHTML = '<span>' + (isNeed ? "🛒 " : "") + esc(it.name) + '</span>' +
+        (it.custom ? '<span class="rm-custom" title="Quitar producto personalizado">✕</span>' : '');
+      btn.onclick = (ev) => {
+        if (it.custom && ev.target.classList.contains("rm-custom")) {
+          ev.stopPropagation();
+          shopCustomItems = shopCustomItems.filter((c) => !(c.store === st.key && c.name === it.name));
+          shopNeedSet.delete(id);
+          renderShop();
+          saveShopCustomAndNeed();
+          return;
+        }
+        if (shopNeedSet.has(id)) shopNeedSet.delete(id);
+        else shopNeedSet.add(id);
+        renderShop();
+        scheduleSaveShop();
+      };
+      chipsWrap.appendChild(btn);
+    });
+    container.appendChild(card);
+  });
+
+  if (!container.children.length) {
+    container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">No hay productos que coincidan con ese filtro.</div>';
+  }
+}
+
+function buildWhatsAppShoppingText() {
+  const lines = ["🛒 *Lista de la compra*"];
+  let count = 0;
+  SHOP_STORES.forEach((st) => {
+    const customs = shopCustomItems.filter((c) => c.store === st.key).map((c) => c.name);
+    const allNames = st.items.concat(customs);
+    const marked = allNames.filter((nm) => shopNeedSet.has(shopId(st.key, nm)));
+    if (marked.length) {
+      lines.push("");
+      lines.push("*" + st.title + "*");
+      marked.forEach((nm) => { lines.push("• " + nm); count++; });
+    }
+  });
+  return { text: lines.join("\n"), count };
+}
+
+document.getElementById("btn-top-shop").onclick = () => switchTab("shop");
+document.getElementById("shop-filter").oninput = () => renderShop();
+document.getElementById("btn-shop-only-marked").onclick = () => {
+  shopOnlyMarked = !shopOnlyMarked;
+  renderShop();
+};
+
+async function copyShopList() {
+  const { text, count } = buildWhatsAppShoppingText();
+  if (!count) {
+    showToast("Marca primero algún producto que falte 🛒");
+    return;
+  }
+  document.getElementById("shop-wa-pre").textContent = text;
+  document.getElementById("shop-wa-box").classList.remove("hidden");
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("📋 ¡Lista copiada! Lista para pegar en WhatsApp");
+  } catch {
+    showToast("✅ Lista generada abajo · Pulsa Copiar");
+  }
+}
+
+document.getElementById("btn-shop-generate").onclick = copyShopList;
+document.getElementById("btn-shop-copy-again").onclick = copyShopList;
+document.getElementById("btn-shop-close-wa").onclick = () => {
+  document.getElementById("shop-wa-box").classList.add("hidden");
+};
+
+document.getElementById("btn-shop-reset").onclick = () => {
+  const btn = document.getElementById("btn-shop-reset");
+  if (!shopNeedSet.size) {
+    showToast("La lista ya está limpia ✓");
+    return;
+  }
+  if (!shopResetArmed) {
+    shopResetArmed = true;
+    btn.textContent = "⚠️ ¿Desmarcar todo?";
+    clearTimeout(shopResetTimer);
+    shopResetTimer = setTimeout(() => {
+      shopResetArmed = false;
+      btn.textContent = "↺ Reiniciar lista";
+    }, 4000);
+    return;
+  }
+  shopResetArmed = false;
+  clearTimeout(shopResetTimer);
+  btn.textContent = "↺ Reiniciar lista";
+  shopNeedSet.clear();
+  shopOnlyMarked = false;
+  document.getElementById("shop-wa-box").classList.add("hidden");
+  renderShop();
+  scheduleSaveShop();
+  showToast("✨ Lista reiniciada (todo comprado)");
+};
+
+document.getElementById("shop-add-form").onsubmit = (e) => {
+  e.preventDefault();
+  const nm = document.getElementById("shop-new-name").value.trim().replace(/[|:]/g, " ");
+  const st = document.getElementById("shop-new-store").value;
+  if (!nm) return;
+  const storeObj = SHOP_STORES.find((s) => s.key === st);
+  const existsDefault = storeObj && storeObj.items.some((x) => x.toLowerCase() === nm.toLowerCase());
+  const existsCustom = shopCustomItems.some((c) => c.store === st && c.name.toLowerCase() === nm.toLowerCase());
+  if (!existsDefault && !existsCustom) {
+    shopCustomItems.push({ store: st, name: nm });
+  }
+  shopNeedSet.add(shopId(st, nm));
+  document.getElementById("shop-new-name").value = "";
+  renderShop();
+  saveShopCustomAndNeed();
+  showToast("🛒 Añadido y marcado: " + nm);
+};
 
 // Service Worker
 if ("serviceWorker" in navigator) {

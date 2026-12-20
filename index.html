@@ -59,6 +59,7 @@
         <button class="sb-btn" data-tab="cycle" title="Ciclo Menstrual">🌸</button>
         <button class="sb-btn" data-tab="body" title="Báscula y Cintura">📊</button>
         <button class="sb-btn" data-tab="steps" title="Pasos (NEAT)">👟</button>
+        <button class="sb-btn" data-tab="shop" title="Lista de la compra">🛒</button>
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
@@ -75,6 +76,7 @@
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
           <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+          <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
           <button class="btn-pill-soft" id="btn-top-library">📖 Recetarios</button>
           <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener">📄 Excel</a>
           <button class="btn-pill-soft" id="btn-refresh">↻</button>
@@ -499,6 +501,59 @@
               <tbody id="cy-history-tbody"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 6: 🛒 LISTA DE LA COMPRA (DESPENSA INTELIGENTE)
+           =============================================================== -->
+      <section id="tab-shop" class="panel">
+        <div class="section-head">
+          <h2>Lista de la <em>compra</em></h2>
+          <p>Toca cada producto cuando se acabe en casa. Se guarda en tu Drive para que puedas generar y copiar la lista de WhatsApp en 1 segundo.</p>
+        </div>
+
+        <div class="card">
+          <div class="shop-actions-bar">
+            <span class="shop-count-pill" id="shop-count-pill">0 productos marcados</span>
+            <div class="shop-btn-row">
+              <button type="button" class="btn-pill-dark" id="btn-shop-generate">📲 Generar y copiar lista</button>
+              <button type="button" class="btn-danger" id="btn-shop-reset" style="border-radius:99px;padding:8px 14px;">↺ Reiniciar lista</button>
+            </div>
+          </div>
+
+          <!-- WhatsApp generated preview -->
+          <div id="shop-wa-box" class="shop-whatsapp-box hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13px;color:var(--ok);">✅ Lista lista para pegar en WhatsApp</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-pill-dark" id="btn-shop-copy-again" style="padding:6px 12px;font-size:12px;">📋 Copiar</button>
+                <button type="button" class="btn-pill-soft" id="btn-shop-close-wa" style="padding:5px 10px;">✕</button>
+              </div>
+            </div>
+            <pre id="shop-wa-pre" class="shop-whatsapp-pre"></pre>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="search" id="shop-filter" placeholder="🔍 Buscar producto (ej. boniato, huevos, salmón...)" style="flex:1;min-width:200px;" />
+            <button type="button" class="btn-pill-soft" id="btn-shop-only-marked">Ver solo marcados</button>
+          </div>
+        </div>
+
+        <div id="shop-stores-list"></div>
+
+        <div class="card">
+          <div class="card-kicker"><span>➕ Añadir un producto que no esté en los botones</span></div>
+          <form id="shop-add-form" class="shop-add-grid">
+            <input type="text" id="shop-new-name" placeholder="Ej. Aceitunas, Papel de cocina, Tofu..." required />
+            <select id="shop-new-store">
+              <option value="fruteria">🥦 Frutería</option>
+              <option value="pescaderia">🐟 Pescadería</option>
+              <option value="carniceria">🥩 Carnicería</option>
+              <option value="mercadona" selected>🛒 Mercadona</option>
+            </select>
+            <button type="submit" class="btn-primary">+ Añadir y marcar</button>
+          </form>
         </div>
       </section>
     </main>

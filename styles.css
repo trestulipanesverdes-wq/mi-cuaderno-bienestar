@@ -1418,3 +1418,110 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
   color: var(--muted);
   margin: 8px 0 4px;
 }
+
+/* =========================================================================
+   Shopping List / Smart Pantry ("Lista de la Compra")
+   ========================================================================= */
+.shop-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.shop-count-pill {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--primary-pale);
+  padding: 6px 13px;
+  border-radius: 99px;
+}
+.shop-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.shop-whatsapp-box {
+  background: #F4FBF6;
+  border: 1.5px solid #B5E0C5;
+  border-radius: 16px;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+}
+.shop-whatsapp-pre {
+  font-family: inherit;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #FFFFFF;
+  border: 1px solid #DCEEE2;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.shop-store-card {
+  background: var(--card-pure);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 15px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.shop-store-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.shop-store-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+.shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.shop-chip {
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.13s ease;
+}
+.shop-chip:hover { border-color: var(--primary); }
+.shop-chip.need {
+  background: var(--cta-bg);
+  color: #FFFFFF;
+  border-color: var(--cta-bg);
+  box-shadow: 0 3px 10px rgba(30, 28, 38, 0.16);
+}
+.shop-chip .rm-custom {
+  margin-left: 2px;
+  opacity: 0.7;
+  font-size: 11px;
+  padding: 0 3px;
+}
+.shop-add-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 600px) {
+  .shop-add-grid { grid-template-columns: 1.4fr 1fr auto; }
+}
+.shop-badge-num {
+  background: #D94E73;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 99px;
+  margin-left: 2px;
+}

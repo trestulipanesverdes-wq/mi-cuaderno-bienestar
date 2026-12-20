@@ -1,4 +1,4 @@
-const CACHE_NAME = "bienestar-pwa-v6";
+const CACHE_NAME = "bienestar-pwa-v7";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
