@@ -317,11 +317,27 @@ function renderAll() {
   renderDiary();
 }
 
+function getRealBodyLogs() {
+  return ((appData && appData.bodyLogs) || []).filter((l) => {
+    const d = String(l.date || "").trim().toUpperCase();
+    const n = String(l.note || "").trim().toUpperCase();
+    return d !== "META" && !d.startsWith("★") && !n.startsWith("OBJETIVO");
+  });
+}
+
+function getRealConstancia() {
+  const logs = getRealBodyLogs();
+  for (let i = logs.length - 1; i >= 0; i--) {
+    if (logs[i].constancia && logs[i].constancia > 0) return logs[i].constancia;
+  }
+  return (appData && appData.constancia) || 90;
+}
+
 function renderOverview() {
   const meta = appData.meta || {};
-  const constancia = appData.constancia || 90;
+  const constancia = getRealConstancia();
   const sessions = appData.completedSessions || 0;
-  const logs = appData.bodyLogs || [];
+  const logs = getRealBodyLogs();
   const lastBody = logs.length ? logs[logs.length - 1] : null;
   const waist = appData.latestWaist || null;
   const nextMeta = BLOCK_META[nextPending.block] || BLOCK_META.infA;
@@ -621,7 +637,7 @@ async function pushExercise(blockKey, rowNum, newStatus, newWeight) {
 }
 
 function renderBody() {
-  const logs = appData.bodyLogs || [];
+  const logs = getRealBodyLogs();
   const goalW = (appData.meta && appData.meta.goalWeight) || 66;
   document.getElementById("b-goal-sub").textContent = "Meta: " + String(goalW).replace(".", ",") + " kg";
 
