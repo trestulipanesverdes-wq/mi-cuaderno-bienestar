@@ -378,12 +378,82 @@
   // 3. INTERACTIVE FEELINGS WHEEL + SOMATIC BODY MAP + PATTERNS (Tab Diary)
   // =========================================================================
   const EMO_CORES = [
-    { id: "felicidad", name: "Felicidad", emoji: "☀️", color: "#F2C94C", soft: "#FDF5D8", subs: ["Orgullosa", "Ilusionada", "Agradecida", "Divertida"] },
-    { id: "calma", name: "Calma", emoji: "🌿", color: "#6BBF8E", soft: "#E6F6EC", subs: ["En paz", "Cuidada", "Clara", "Satisfecha"] },
-    { id: "sorpresa", name: "Sorpresa", emoji: "✨", color: "#F29D72", soft: "#FDECE3", subs: ["Curiosa", "Inspirada", "Desbordada", "Bloqueada"] },
-    { id: "ira", name: "Ira", emoji: "🔥", color: "#E26D6D", soft: "#FCE8E8", subs: ["Frustrada", "Irritada", "Saturada", "Impaciente"] },
-    { id: "miedo", name: "Miedo", emoji: "🌊", color: "#9C84D6", soft: "#F0EBFA", subs: ["Agobiada", "Nerviosa", "Insegura", "Abrumada"] },
-    { id: "tristeza", name: "Tristeza", emoji: "🌧️", color: "#6C99C9", soft: "#E7F0FA", subs: ["Cansada", "Vulnerable", "Nostálgica", "Desanimada"] }
+    {
+      id: "feliz", name: "Feliz", emoji: "☀️", color: "#D99B00", midColor: "#EFC04A", soft: "#F8DF9B", ink2: "#1F1A0A",
+      subs: [
+        { n: "Juguetona", o: ["Emocionada", "Pícara"] },
+        { n: "Contenta", o: ["Libre", "Alegre"] },
+        { n: "Interesada", o: ["Curiosa", "Inquisitiva"] },
+        { n: "Orgullosa", o: ["Capaz", "Segura"] },
+        { n: "Aceptada", o: ["Respetada", "Valorada"] },
+        { n: "Poderosa", o: ["Valiente", "Creativa"] },
+        { n: "En paz", o: ["Cariñosa", "Agradecida"] },
+        { n: "Confiada", o: ["Sensible", "Cercana"] },
+        { n: "Optimista", o: ["Esperanzada", "Inspirada"] }
+      ]
+    },
+    {
+      id: "sorpresa", name: "Sorpresa", emoji: "✨", color: "#0E94A8", midColor: "#4CC2D4", soft: "#B4E8F0", ink2: "#0B2429",
+      subs: [
+        { n: "Sobresaltada", o: ["Impactada", "Desconcertada"] },
+        { n: "Confundida", o: ["Desilusionada", "Perpleja"] },
+        { n: "Asombrada", o: ["Atónita", "Maravillada"] },
+        { n: "Entusiasmada", o: ["Impaciente", "Enérgica"] }
+      ]
+    },
+    {
+      id: "malestar", name: "Malestar", emoji: "🌫️", color: "#52657A", midColor: "#879CB0", soft: "#CBD6E2", ink2: "#141D26",
+      subs: [
+        { n: "Aburrida", o: ["Indiferente", "Apática"] },
+        { n: "Ocupada", o: ["Presionada", "Apresurada"] },
+        { n: "Estresada", o: ["Abrumada", "Desbordada"] },
+        { n: "Cansada", o: ["Con sueño", "Desenfocada"] }
+      ]
+    },
+    {
+      id: "miedo", name: "Miedo", emoji: "🌊", color: "#7048C6", midColor: "#A080E6", soft: "#D8CAFA", ink2: "#1B1233",
+      subs: [
+        { n: "Asustada", o: ["Indefensa", "Aterrada"] },
+        { n: "Ansiosa", o: ["Agobiada", "Preocupada"] },
+        { n: "Insegura", o: ["Insuficiente", "Pequeña"] },
+        { n: "Débil", o: ["Sin valor", "Insignificante"] },
+        { n: "Rechazada", o: ["Excluida", "Apartada"] },
+        { n: "Amenazada", o: ["Nerviosa", "Expuesta"] }
+      ]
+    },
+    {
+      id: "ira", name: "Ira", emoji: "🔥", color: "#C9434F", midColor: "#E57A84", soft: "#F7C2C7", ink2: "#2C0E12",
+      subs: [
+        { n: "Defraudada", o: ["Traicionada", "Resentida"] },
+        { n: "Humillada", o: ["Irrespetada", "Ridiculizada"] },
+        { n: "Amargada", o: ["Indignada", "Vulnerada"] },
+        { n: "Furiosa", o: ["Rabiosa", "Celosa"] },
+        { n: "A la defensiva", o: ["Provocada", "Hostil"] },
+        { n: "Frustrada", o: ["Exasperada", "Molesta"] },
+        { n: "Distante", o: ["Retraída", "Fría"] },
+        { n: "Crítica", o: ["Escéptica", "Desdeñosa"] }
+      ]
+    },
+    {
+      id: "asco", name: "Asco", emoji: "🌿", color: "#3D8B62", midColor: "#73BA94", soft: "#BEE3CF", ink2: "#0D2418",
+      subs: [
+        { n: "Desaprobada", o: ["Juzgada", "Avergonzada"] },
+        { n: "Decepcionada", o: ["Espantada", "Chocada"] },
+        { n: "Aversión", o: ["Con náuseas", "Saturada"] },
+        { n: "Repelida", o: ["Dudosa", "Disgustada"] }
+      ]
+    },
+    {
+      id: "tristeza", name: "Tristeza", emoji: "💧", color: "#2F66C7", midColor: "#6998E8", soft: "#BED6FA", ink2: "#0D1C36",
+      subs: [
+        { n: "Sola", o: ["Aislada", "Abandonada"] },
+        { n: "Vulnerable", o: ["Frágil", "Sin apoyo"] },
+        { n: "Desesperada", o: ["Sin salida", "Impotente"] },
+        { n: "Culpable", o: ["Arrepentida", "Apenada"] },
+        { n: "Deprimida", o: ["Vacía", "Sin ganas"] },
+        { n: "Herida", o: ["Dolida", "Desengañada"] }
+      ]
+    }
   ];
 
   const BODY_ZONES = [
@@ -391,8 +461,12 @@
     "Hombros y espalda", "Brazos y manos", "Piernas", "Todo el cuerpo", "No lo noto"
   ];
 
-  let emoCoreId = "calma";
-  let emoSubWord = "Cuidada";
+  let emoCoreId = "feliz";
+  let emoMidIdx = 6;
+  let emoOutIdx = 1;
+  let emoMidWord = "En paz";
+  let emoSubWord = "Agradecida";
+  let emoZoomCoreId = null;
   let emoIntensity = 5;
   let emoBodySelected = [];
   let emoNeedManage = false;
@@ -417,79 +491,140 @@
     ].join(" ");
   }
 
+  function emoRadialText(cx, cy, r, deg, txt, fill, size, bold) {
+    const pos = polarToXY(cx, cy, r, deg);
+    let rot = deg - 90;
+    if (deg > 180) rot += 180;
+    return '<text x="' + pos.x.toFixed(1) + '" y="' + (pos.y + size * 0.34).toFixed(1) + '" ' +
+      'text-anchor="middle" transform="rotate(' + rot.toFixed(1) + ' ' + pos.x.toFixed(1) + ' ' + pos.y.toFixed(1) + ')" ' +
+      'fill="' + fill + '" font-size="' + size + '" font-weight="' + (bold ? 800 : 600) + '" pointer-events="none">' + esc(txt) + '</text>';
+  }
+
+  function syncEmoWords() {
+    const core = EMO_CORES.find((c) => c.id === emoCoreId) || EMO_CORES[0];
+    const mid = core.subs[emoMidIdx] || core.subs[0];
+    const out = mid.o[emoOutIdx] || mid.o[0];
+    emoMidWord = mid.n;
+    emoSubWord = out;
+    return { core, mid, out };
+  }
+
   function renderFeelingsWheel() {
     const stage = document.getElementById("emo-wheel-svg");
     if (!stage) return;
 
-    const cx = 160, cy = 160;
-    const coreStep = 360 / EMO_CORES.length;
-    let svg = '<svg viewBox="0 0 320 320" class="emo-svg">';
+    const { core: activeCore } = syncEmoWords();
+    const cx = 450, cy = 450;
+    const isZoom = Boolean(emoZoomCoreId);
+    const families = isZoom ? EMO_CORES.filter((c) => c.id === emoZoomCoreId) : EMO_CORES;
+    const totalOut = families.reduce((acc, f) => acc + f.subs.reduce((s, m) => s + m.o.length, 0), 0);
 
-    EMO_CORES.forEach((core, ci) => {
-      const a0 = ci * coreStep;
-      const a1 = a0 + coreStep;
-      const isCoreSel = core.id === emoCoreId;
-      const midA = a0 + coreStep / 2;
-      const lblPos = polarToXY(cx, cy, 62, midA);
+    const r0 = isZoom ? 74 : 68;
+    const r1 = isZoom ? 168 : 178;
+    const r2 = isZoom ? 300 : 308;
+    const r3 = 442;
+    const gap = isZoom ? 1.1 : 0.45;
+    const f1 = isZoom ? 18 : 14.5;
+    const f2 = isZoom ? 14.5 : 11.5;
+    const f3 = isZoom ? 14 : 11;
 
-      // Inner core slice
-      svg += '<path class="ew-slice ew-core' + (isCoreSel ? " active" : "") + '" ' +
-        'data-core="' + core.id + '" data-sub="' + esc(core.subs[0]) + '" ' +
-        'd="' + donutSlicePath(cx, cy, 28, 92, a0 + 1, a1 - 1) + '" ' +
-        'fill="' + core.color + '" fill-opacity="' + (isCoreSel ? "0.95" : "0.72") + '" ' +
-        'stroke="#FFFDF9" stroke-width="2"/>';
+    let cursor = 0;
+    let svg = '<svg viewBox="0 0 900 900" class="emo-svg" style="max-width:520px;width:100%;height:auto;">';
 
-      svg += '<text x="' + lblPos.x.toFixed(1) + '" y="' + (lblPos.y + 3).toFixed(1) + '" ' +
-        'text-anchor="middle" class="ew-core-txt" pointer-events="none">' + esc(core.name) + '</text>';
+    families.forEach((fam) => {
+      const famOutCount = fam.subs.reduce((s, m) => s + m.o.length, 0);
+      const famSpan = (famOutCount / totalOut) * 360;
+      const fa0 = cursor;
+      const fa1 = cursor + famSpan;
+      const fMid = (fa0 + fa1) / 2;
+      const isFamSel = fam.id === emoCoreId;
 
-      // Outer sub slices
-      const subStep = coreStep / core.subs.length;
-      core.subs.forEach((word, si) => {
-        const sa0 = a0 + si * subStep;
-        const sa1 = sa0 + subStep;
-        const isSubSel = isCoreSel && emoSubWord === word;
-        const smid = sa0 + subStep / 2;
-        const spos = polarToXY(cx, cy, 124, smid);
-        let rot = smid - 90;
-        if (smid > 180) rot += 180;
+      if (isZoom) {
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1 + '" fill="' + fam.color + '" stroke="#FFFDF9" stroke-width="2" class="ew-slice" data-lvl="1" data-core="' + fam.id + '"/>';
+        svg += '<text x="' + cx + '" y="' + (cy - 102) + '" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" pointer-events="none">' + fam.emoji + ' ' + esc(fam.name) + '</text>';
+      } else {
+        svg += '<path class="ew-slice ew-core" data-lvl="1" data-core="' + fam.id + '" d="' + donutSlicePath(cx, cy, r0, r1, fa0 + 0.5, fa1 - 0.5) + '" fill="' + fam.color + '" stroke="#FFFDF9" stroke-width="2"/>';
+        svg += emoRadialText(cx, cy, (r0 + r1) / 2, fMid, fam.name, "#FFFFFF", f1, true);
+      }
 
-        svg += '<path class="ew-slice ew-sub' + (isSubSel ? " active" : "") + '" ' +
-          'data-core="' + core.id + '" data-sub="' + esc(word) + '" ' +
-          'd="' + donutSlicePath(cx, cy, 94, 152, sa0 + 0.7, sa1 - 0.7) + '" ' +
-          'fill="' + (isSubSel ? core.color : core.soft) + '" ' +
-          'stroke="#FFFDF9" stroke-width="1.6"/>';
+      let mCursor = fa0;
+      fam.subs.forEach((sub, mi) => {
+        const mSpan = (sub.o.length / famOutCount) * famSpan;
+        const ma0 = mCursor;
+        const ma1 = mCursor + mSpan;
+        const mMid = (ma0 + ma1) / 2;
+        const isMidSel = isFamSel && mi === emoMidIdx;
 
-        svg += '<text x="' + spos.x.toFixed(1) + '" y="' + (spos.y + 3).toFixed(1) + '" ' +
-          'text-anchor="middle" transform="rotate(' + rot.toFixed(1) + ' ' + spos.x.toFixed(1) + ' ' + spos.y.toFixed(1) + ')" ' +
-          'class="ew-sub-txt' + (isSubSel ? " active" : "") + '" pointer-events="none">' + esc(word) + '</text>';
+        svg += '<path class="ew-slice" data-lvl="2" data-core="' + fam.id + '" data-mid="' + mi + '" d="' + donutSlicePath(cx, cy, r1 + 2, r2, ma0 + gap, ma1 - gap) + '" fill="' + (isMidSel ? fam.color : fam.midColor) + '" stroke="#FFFDF9" stroke-width="' + (isMidSel ? "2.4" : "1.4") + '"/>';
+        svg += emoRadialText(cx, cy, (r1 + r2) / 2, mMid, sub.n, isMidSel ? "#FFFFFF" : fam.ink2, f2, false);
+
+        const oSpan = mSpan / sub.o.length;
+        sub.o.forEach((outW, oi) => {
+          const oa0 = ma0 + oi * oSpan;
+          const oa1 = oa0 + oSpan;
+          const oMid = (oa0 + oa1) / 2;
+          const isOutSel = isMidSel && oi === emoOutIdx;
+
+          svg += '<path class="ew-slice" data-lvl="3" data-core="' + fam.id + '" data-mid="' + mi + '" data-out="' + oi + '" d="' + donutSlicePath(cx, cy, r2 + 2, r3, oa0 + gap * 0.7, oa1 - gap * 0.7) + '" fill="' + (isOutSel ? fam.color : fam.soft) + '" stroke="#FFFDF9" stroke-width="' + (isOutSel ? "2.5" : "1.1") + '"/>';
+          svg += emoRadialText(cx, cy, (r2 + r3) / 2, oMid, outW, isOutSel ? "#FFFFFF" : fam.ink2, f3, false);
+        });
+
+        mCursor = ma1;
       });
+      cursor = fa1;
     });
 
-    const activeCore = EMO_CORES.find((c) => c.id === emoCoreId) || EMO_CORES[0];
-    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="26" fill="#FFFDF9" stroke="' + activeCore.color + '" stroke-width="3"/>';
-    svg += '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-size="20">' + activeCore.emoji + '</text>';
-    svg += '</svg>';
+    svg += '<g id="emo-center-toggle" style="cursor:pointer;">';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r0 - 2) + '" fill="#FFFDF9" stroke="' + activeCore.color + '" stroke-width="4"/>';
+    if (isZoom) {
+      svg += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="22">' + activeCore.emoji + '</text>';
+      svg += '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#231D1A" font-size="13" font-weight="700">← Las 7</text>';
+    } else {
+      svg += '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="25">' + activeCore.emoji + '</text>';
+      svg += '<text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" fill="#5E524B" font-size="12" font-weight="700">Acercar</text>';
+    }
+    svg += '</g></svg>';
 
     stage.innerHTML = svg;
     stage.querySelectorAll(".ew-slice").forEach((el) => {
       el.onclick = () => {
+        const lvl = Number(el.dataset.lvl);
         emoCoreId = el.dataset.core;
-        emoSubWord = el.dataset.sub;
+        if (lvl === 1) {
+          emoMidIdx = 0; emoOutIdx = 0;
+          if (!emoZoomCoreId) emoZoomCoreId = emoCoreId;
+        } else if (lvl === 2) {
+          emoMidIdx = Number(el.dataset.mid); emoOutIdx = 0;
+        } else {
+          emoMidIdx = Number(el.dataset.mid); emoOutIdx = Number(el.dataset.out);
+        }
         renderFeelingsWheel();
       };
     });
 
-    // Update badge & side chips
+    const ct = document.getElementById("emo-center-toggle");
+    if (ct) ct.onclick = () => { emoZoomCoreId = emoZoomCoreId ? null : emoCoreId; renderFeelingsWheel(); };
+
+    // Update badge & side chips (3-level selector + zoom toggle)
     const badge = document.getElementById("emo-picked-badge");
-    if (badge) badge.textContent = activeCore.emoji + " " + activeCore.name + " · " + emoSubWord;
+    if (badge) badge.textContent = activeCore.emoji + " " + activeCore.name + " → " + emoMidWord + " → " + emoSubWord;
 
     const coreLbl = document.getElementById("emo-core-label");
-    if (coreLbl) coreLbl.textContent = "Matices de " + activeCore.name + " (toca el que mejor encaje):";
+    if (coreLbl) coreLbl.textContent = "Rueda de 3 niveles · " + activeCore.name + " (toca el centro para acercar):";
 
     const chipsBox = document.getElementById("emo-sub-chips");
     if (chipsBox) {
       chipsBox.innerHTML = "";
-      // Quick core switcher + sub chips
+      // Zoom toggle + 7 families
+      const zBtn = document.createElement("button");
+      zBtn.type = "button";
+      zBtn.className = "emo-core-pill" + (emoZoomCoreId ? " active" : "");
+      zBtn.style.setProperty("--ec", activeCore.color);
+      zBtn.style.setProperty("--es", activeCore.soft);
+      zBtn.textContent = emoZoomCoreId ? "🌐 Ver las 7 familias" : "🔍 Acercar " + activeCore.name;
+      zBtn.onclick = () => { emoZoomCoreId = emoZoomCoreId ? null : emoCoreId; renderFeelingsWheel(); };
+      chipsBox.appendChild(zBtn);
+
       EMO_CORES.forEach((c) => {
         const cb = document.createElement("button");
         cb.type = "button";
@@ -497,21 +632,42 @@
         cb.style.setProperty("--ec", c.color);
         cb.style.setProperty("--es", c.soft);
         cb.textContent = c.emoji + " " + c.name;
-        cb.onclick = () => { emoCoreId = c.id; emoSubWord = c.subs[0]; renderFeelingsWheel(); };
+        cb.onclick = () => {
+          emoCoreId = c.id; emoMidIdx = 0; emoOutIdx = 0;
+          if (emoZoomCoreId) emoZoomCoreId = c.id;
+          renderFeelingsWheel();
+        };
         chipsBox.appendChild(cb);
       });
-      const br = document.createElement("div");
-      br.className = "emo-sub-row";
-      activeCore.subs.forEach((w) => {
+
+      // Level 2 (Intermedias)
+      const midRow = document.createElement("div");
+      midRow.className = "emo-sub-row";
+      activeCore.subs.forEach((s, mi) => {
         const sb = document.createElement("button");
         sb.type = "button";
-        sb.className = "emo-sub-pill" + (w === emoSubWord ? " active" : "");
+        sb.className = "emo-sub-pill" + (mi === emoMidIdx ? " active" : "");
         sb.style.setProperty("--ec", activeCore.color);
-        sb.textContent = w;
-        sb.onclick = () => { emoSubWord = w; renderFeelingsWheel(); };
-        br.appendChild(sb);
+        sb.textContent = s.n;
+        sb.onclick = () => { emoMidIdx = mi; emoOutIdx = 0; renderFeelingsWheel(); };
+        midRow.appendChild(sb);
       });
-      chipsBox.appendChild(br);
+      chipsBox.appendChild(midRow);
+
+      // Level 3 (Concretas del matiz seleccionado)
+      const curMid = activeCore.subs[emoMidIdx] || activeCore.subs[0];
+      const outRow = document.createElement("div");
+      outRow.className = "emo-sub-row";
+      curMid.o.forEach((w, oi) => {
+        const ob = document.createElement("button");
+        ob.type = "button";
+        ob.className = "emo-sub-pill" + (oi === emoOutIdx ? " active" : "");
+        ob.style.setProperty("--ec", activeCore.color);
+        ob.textContent = "→ " + w;
+        ob.onclick = () => { emoOutIdx = oi; renderFeelingsWheel(); };
+        outRow.appendChild(ob);
+      });
+      chipsBox.appendChild(outRow);
     }
 
     // Body chips
@@ -642,6 +798,7 @@
       core: activeCore.id,
       coreName: activeCore.name,
       emoji: activeCore.emoji,
+      mid: emoMidWord,
       sub: emoSubWord,
       intensity: emoIntensity,
       body: emoBodySelected.slice(),
