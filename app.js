@@ -303,8 +303,23 @@ function buildRingSVG(pct, size, strokeW, trackCol, fillCol, tagText, valText) {
 // =========================================================================
 // Renderers
 // =========================================================================
+function normalizeStepWeeks() {
+  if (!appData || !Array.isArray(appData.stepWeeks)) return;
+  appData.stepWeeks.forEach((wk) => {
+    if (!Array.isArray(wk.days)) return;
+    const nums = wk.days.filter((v) => typeof v === "number" && !isNaN(v) && v > 0);
+    if (nums.length > 0) {
+      const sum = nums.reduce((a, b) => a + b, 0);
+      wk.total = Math.round(sum);
+      wk.daysCount = nums.length;
+      wk.avg = Math.round(sum / nums.length);
+    }
+  });
+}
+
 function renderAll() {
   if (!appData) return;
+  normalizeStepWeeks();
   const meta = appData.meta || {};
   if (meta.title) document.title = meta.title;
 
