@@ -1180,7 +1180,10 @@ document.querySelectorAll(".mood-chip").forEach((b) => {
   };
 });
 
-document.getElementById("btn-refresh").onclick = () => loadData();
+document.getElementById("btn-refresh").onclick = () => {
+  if (swRegRef) { try { swRegRef.update(); } catch {} }
+  loadData();
+};
 
 document.getElementById("body-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -2597,10 +2600,22 @@ document.querySelectorAll(".mode-opt").forEach((el) => {
   };
 });
 
-// Service Worker
+// Service Worker with automatic fresh-version reload
+let swRegRef = null;
 if ("serviceWorker" in navigator) {
+  let reloadedForSw = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloadedForSw) return;
+    reloadedForSw = true;
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        swRegRef = reg;
+        try { reg.update(); } catch {}
+      })
+      .catch(() => {});
   });
 }
 

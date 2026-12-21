@@ -1402,6 +1402,240 @@
     }
     const casaWa = document.getElementById("btn-casa-whatsapp");
     if (casaWa) casaWa.onclick = copyCasaWhatsApp;
+
+    // Zona de Pausa (SOS Calma · Surfear el Impulso)
+    ["btn-top-pause", "sb-pause"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = openPauseModal;
+    });
+    const closePause = document.getElementById("btn-close-pause");
+    if (closePause) closePause.onclick = closePauseModal;
+    const pBackdrop = document.getElementById("pause-modal");
+    if (pBackdrop) {
+      pBackdrop.onclick = (e) => { if (e.target === pBackdrop) closePauseModal(); };
+    }
+    document.querySelectorAll(".pause-trig").forEach((b) => {
+      b.onclick = () => {
+        pauseTrig = b.dataset.ptrig;
+        document.querySelectorAll(".pause-trig").forEach((x) => x.classList.toggle("active", x === b));
+        renderPauseGuide();
+      };
+    });
+    document.querySelectorAll(".pause-out").forEach((b) => {
+      b.onclick = () => {
+        pauseOutcome = b.dataset.pout;
+        document.querySelectorAll(".pause-out").forEach((x) => x.classList.toggle("active", x === b));
+      };
+    });
+    const pbBtn = document.getElementById("btn-pb-toggle");
+    if (pbBtn) pbBtn.onclick = togglePauseBreath;
+    const pMed = document.getElementById("btn-pause-meditate");
+    if (pMed) {
+      pMed.onclick = () => {
+        closePauseModal();
+        if (B().openQuickCalm) B().openQuickCalm();
+      };
+    }
+    const pSave = document.getElementById("btn-save-pause");
+    if (pSave) pSave.onclick = savePauseEntry;
+  }
+
+  // =========================================================================
+  // 7. ZONA DE PAUSA (SOS CALMA · SURFEAR EL IMPULSO · 90s)
+  // =========================================================================
+  const PAUSE_GUIDES = {
+    antojo: {
+      title: "🍪 Antojo o ganas de comer por impulso",
+      check: "Chequeo HALT + biología: ¿es hambre física real, cansancio por haber dormido poco, estrés o fase lútea de tu ciclo?",
+      q2: "¿Cómo me sentiré dentro de 20 minutos si paro ahora o si elijo una opción que me siente bien?",
+      alts: [
+        "Bebe un vaso grande de agua o una infusión caliente y espera 10 minutos mientras baja el pico.",
+        "Si hay hambre real, elige un plan B saciante y rico (yogur/skyr, fruta con cottage, hummus o un puñado de frutos secos).",
+        "Cambia de habitación o sal 5 minutos de la cocina: la ola del impulso suele desinflarse sola."
+      ]
+    },
+    tabaco: {
+      title: "🚬 Ganas de fumar por ansiedad",
+      check: "Muchas veces no buscas nicotina, sino el ritual de 3 minutos: parar lo que estás haciendo y exhalar profundo.",
+      q2: "¿Qué tensión estoy intentando descargar ahora mismo que podría soltar sin humo?",
+      alts: [
+        "Conserva el ritual sin humo: sal 3 minutos a la ventana o balcón y haz 5 suspiros fisiológicos largos.",
+        "Toma agua muy fría o una infusión aromática para cambiar la sensación en la boca y relajar la garganta.",
+        "Mueve el cuerpo 2 minutos: estira cuello y hombros o da una vuelta rápida para descargar la adrenalina."
+      ]
+    },
+    pareja: {
+      title: "💬 Tensión o discusión de pareja",
+      check: "Regla de los 20 minutos (Gottman): cuando sube el pulso, el cerebro entra en modo defensa y no puede escuchar bien.",
+      q2: "¿Qué siento de verdad debajo del enfado (miedo, cansancio, necesidad de cuidado) y qué quiero pedir con calma?",
+      alts: [
+        "Pide una pausa con cariño: «Te quiero escuchar bien, dame 20 minutos para bajar pulsaciones y lo hablamos».",
+        "Anota aquí abajo en una frase lo que necesitas (sin reproches) para aclararte antes de volver a hablar.",
+        "Refresca muñecas o cara con agua fría y camina 5 minutos para cortar el pico de adrenalina."
+      ]
+    },
+    agobio: {
+      title: "🌪️ Agobio o saturación mental",
+      check: "Tu cabeza está intentando resolver diez cosas a la vez; solo hace falta bajar el ritmo y elegir una.",
+      q2: "¿Cuál es la única cosa pequeña que sí depende de mí en los próximos 15 minutos?",
+      alts: [
+        "Anclaje 5-4-3-2-1: nombra 3 cosas que ves, 2 que tocas y 1 sonido que escuchas ahora mismo.",
+        "Suelta todo lo que te ronda en la caja «En la cabeza» y quédate solo con una tarea mini de 5 minutos.",
+        "Regálate 3 minutos de ojos cerrados en tu estudio «🧘 Meditar» para resetear el sistema nervioso."
+      ]
+    }
+  };
+
+  let pauseTrig = "antojo";
+  let pauseOutcome = "🌊 Surfeé la ola";
+  let pbRunning = false;
+  let pbRem = 90;
+  let pbEndMs = 0;
+  let pbTimer = null;
+
+  function renderPauseGuide() {
+    const box = document.getElementById("pause-guide-box");
+    if (!box) return;
+    const g = PAUSE_GUIDES[pauseTrig] || PAUSE_GUIDES.antojo;
+    box.innerHTML =
+      '<div class="pg-check"><strong>2 · Mira qué hay debajo</strong><span>' + esc(g.check) + '</span></div>' +
+      '<div class="pg-q2">💭 <em>' + esc(g.q2) + '</em></div>' +
+      '<div class="pg-alts-title">✨ 3 alternativas saludables para este momento:</div>' +
+      '<ul class="pg-alts">' + g.alts.map((a) => '<li>' + esc(a) + '</li>').join("") + '</ul>';
+
+    const extras = (B().getAppData && B().getAppData() && B().getAppData().extras) || [];
+    const wins = extras.filter((x) => x.category === "Pausa").length;
+    const wEl = document.getElementById("pause-wins-txt");
+    if (wEl) {
+      wEl.textContent = wins > 0
+        ? "🌊 Llevas " + wins + (wins === 1 ? " pausa consciente registrada" : " pausas conscientes registradas")
+        : "Para 90 segundos antes de actuar en automático";
+    }
+  }
+
+  function stopPauseBreath() {
+    pbRunning = false;
+    clearInterval(pbTimer);
+    pbTimer = null;
+    pbRem = 90;
+    const orb = document.getElementById("pb-orb");
+    if (orb) orb.classList.remove("inhale", "exhale");
+    const clk = document.getElementById("pb-clock");
+    if (clk) clk.textContent = "01:30";
+    const cue = document.getElementById("pb-cue");
+    if (cue) cue.textContent = "Suspiro fisiológico · 90 s";
+    const btn = document.getElementById("btn-pb-toggle");
+    if (btn) btn.textContent = "▶ Respirar 90s";
+  }
+
+  function playSoftPauseChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 396;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0005, ctx.currentTime + 1.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 1.65);
+    } catch {}
+  }
+
+  function togglePauseBreath() {
+    if (pbRunning) {
+      stopPauseBreath();
+      return;
+    }
+    pbRunning = true;
+    pbEndMs = Date.now() + 90 * 1000;
+    const btn = document.getElementById("btn-pb-toggle");
+    if (btn) btn.textContent = "⏹ Parar";
+
+    const tick = () => {
+      const rem = Math.max(0, (pbEndMs - Date.now()) / 1000);
+      pbRem = rem;
+      const m = String(Math.floor(rem / 60)).padStart(2, "0");
+      const s = String(Math.floor(rem % 60)).padStart(2, "0");
+      const clk = document.getElementById("pb-clock");
+      if (clk) clk.textContent = m + ":" + s;
+
+      const elapsed = 90 - rem;
+      const pos = elapsed % 10; // 0-2.5 inhale 1, 2.5-4 inhale 2, 4-10 long exhale
+      const orb = document.getElementById("pb-orb");
+      const cue = document.getElementById("pb-cue");
+      if (pos < 2.5) {
+        if (orb) { orb.classList.add("inhale"); orb.classList.remove("exhale"); }
+        if (cue) cue.textContent = "Inhala suave por la nariz...";
+      } else if (pos < 4) {
+        if (orb) { orb.classList.add("inhale"); orb.classList.remove("exhale"); }
+        if (cue) cue.textContent = "+ Segunda inhalación corta arriba...";
+      } else {
+        if (orb) { orb.classList.remove("inhale"); orb.classList.add("exhale"); }
+        if (cue) cue.textContent = "Exhala muy largo y suelta hombros...";
+      }
+
+      if (rem <= 0) {
+        clearInterval(pbTimer);
+        pbTimer = null;
+        pbRunning = false;
+        if (orb) orb.classList.remove("inhale", "exhale");
+        if (clk) clk.textContent = "00:00";
+        if (cue) cue.textContent = "✨ ¡90 segundos completados! Ahora decide tú.";
+        if (btn) btn.textContent = "▶ Repetir 90s";
+        playSoftPauseChime();
+        if (navigator.vibrate) { try { navigator.vibrate([120, 80, 120]); } catch {} }
+      }
+    };
+    tick();
+    pbTimer = setInterval(tick, 250);
+  }
+
+  function openPauseModal() {
+    renderPauseGuide();
+    stopPauseBreath();
+    const m = document.getElementById("pause-modal");
+    if (m) m.classList.remove("hidden");
+  }
+
+  function closePauseModal() {
+    stopPauseBreath();
+    const m = document.getElementById("pause-modal");
+    if (m) m.classList.add("hidden");
+  }
+
+  async function savePauseEntry() {
+    const g = PAUSE_GUIDES[pauseTrig] || PAUSE_GUIDES.antojo;
+    const need = (document.getElementById("pause-need-in").value || "").trim();
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const val = g.title + " · " + pauseOutcome + (need ? " · " + need : "");
+    const btn = document.getElementById("btn-save-pause");
+    btn.disabled = true;
+    B().setSync("saving", "Guardando pausa consciente...");
+    try {
+      const updated = await B().apiPost({
+        action: "saveExtra",
+        date: todayKey(),
+        category: "Pausa",
+        detail: hhmm,
+        value: val
+      });
+      document.getElementById("pause-need-in").value = "";
+      B().setSync("", "Sincronizado con Drive");
+      B().showToast("🫧 ¡Pausa consciente guardada en tu Drive!");
+      B().setAppData(updated);
+      closePauseModal();
+    } catch (err) {
+      B().setSync("error", err.message);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   // =========================================================================
@@ -1423,12 +1657,14 @@
       renderWheel(data);
       renderWeeklyReflection(data);
       renderCasa();
+      renderPauseGuide();
     }
   };
 
   wireEvents();
   // Initial render even before or immediately after Drive data arrives
   renderFeelingsWheel();
+  renderPauseGuide();
   if (B().getAppData && B().getAppData()) {
     window.LifeModules.syncFromData(B().getAppData());
     window.LifeModules.renderAll(B().getAppData());

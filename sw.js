@@ -1,10 +1,10 @@
-const CACHE_NAME = "bienestar-pwa-v14";
+const CACHE_NAME = "bienestar-pwa-v15";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./life-modules.js",
+  "./styles.css?v=15",
+  "./app.js?v=15",
+  "./life-modules.js?v=15",
   "./manifest.json",
   "./icons/icon-v2-192.png",
   "./icons/icon-v2-512.png"
@@ -36,8 +36,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isShell = url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
   event.respondWith(
-    fetch(req)
+    fetch(isShell ? new Request(req, { cache: "no-cache" }) : req)
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
