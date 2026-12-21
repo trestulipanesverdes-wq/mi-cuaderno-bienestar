@@ -183,8 +183,11 @@
         if (!isNaN(v)) water = Math.max(water, v);
       }
       if (it.category === "Sueño") {
-        const v = parseFloat(String(it.value).replace(",", "."));
-        if (!isNaN(v)) sleep = v;
+        const raw = String(it.value || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}|GMT|UTC/i.test(raw)) {
+          const v = parseFloat(raw.replace(",", "."));
+          if (!isNaN(v) && v >= 2 && v <= 16) sleep = v;
+        }
       }
       if (it.category === "Meditación" && it.value && it.value !== "—") med = true;
     });
@@ -302,8 +305,10 @@
     todaySleep = 0;
     ((data && data.extras) || []).forEach((it) => {
       if (String(it.date || "").trim() === tk && it.category === "Sueño") {
-        const v = parseFloat(String(it.value).replace(",", "."));
-        if (!isNaN(v)) todaySleep = v;
+        const raw = String(it.value || "").trim();
+        if (/^\d{4}-\d{2}-\d{2}|GMT|UTC/i.test(raw)) return;
+        const v = parseFloat(raw.replace(",", "."));
+        if (!isNaN(v) && v >= 2 && v <= 16) todaySleep = v;
       }
     });
   }
@@ -356,7 +361,7 @@
           date: todayKey(),
           category: "Sueño",
           detail: "Horas",
-          value: todaySleep.toFixed(1)
+          value: todaySleep.toFixed(1).replace(".", ",") + " h"
         });
         sleepDirty = false;
         B().setSync("", "Sincronizado con Drive");
