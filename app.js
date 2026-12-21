@@ -260,6 +260,9 @@ function syncExtrasFromData() {
     }
   });
   syncShopFromData();
+  if (window.LifeModules && typeof window.LifeModules.syncFromData === "function") {
+    try { window.LifeModules.syncFromData(appData); } catch (e) { console.error(e); }
+  }
 }
 
 async function loadData() {
@@ -322,6 +325,9 @@ function renderAll() {
   renderBody();
   renderSteps();
   renderDiary();
+  if (window.LifeModules && typeof window.LifeModules.renderAll === "function") {
+    try { window.LifeModules.renderAll(appData); } catch (e) { console.error(e); }
+  }
 }
 
 function getRealBodyLogs() {
@@ -2472,6 +2478,38 @@ function finishMeditation() {
 }
 
 document.getElementById("btn-top-meditate").onclick = () => switchTab("meditate");
+const btnTopVida = document.getElementById("btn-top-vida");
+if (btnTopVida) btnTopVida.onclick = () => switchTab("vida");
+
+window.BienestarApp = {
+  getAppData: () => appData,
+  setAppData: (d) => {
+    appData = d;
+    syncExtrasFromData();
+    renderAll();
+  },
+  getNextWeek: () => (nextPending && nextPending.week) || curWeek || 1,
+  apiPost,
+  setSync,
+  showToast,
+  switchTab,
+  todayKey,
+  esc,
+  buildRingSVG,
+  parseLocalDate,
+  formattedSpanishDate,
+  openQuickCalm: () => {
+    medUserPickedMin = true;
+    medSelectedMin = 3;
+    medTotalSec = 180;
+    medRemSec = 180;
+    medPaused = false;
+    medStyleKey = "rinchen";
+    switchTab("meditate");
+    renderMeditate();
+    showToast("🧘 3 minutos de calma listos para ti");
+  }
+};
 document.getElementById("med-btn-start").onclick = startMeditation;
 document.getElementById("med-btn-pause").onclick = pauseMeditation;
 document.getElementById("med-btn-reset").onclick = resetMeditation;

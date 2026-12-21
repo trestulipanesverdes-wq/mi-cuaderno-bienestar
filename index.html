@@ -62,6 +62,7 @@
         <button class="sb-btn" data-tab="shop" title="Lista de la compra">🛒</button>
         <button class="sb-btn" data-tab="recipes" title="Recetario Visual">📖</button>
         <button class="sb-btn" data-tab="meditate" title="Meditación progresiva">🧘</button>
+        <button class="sb-btn" data-tab="vida" title="Vida: Plan, Rueda y Casa">🧭</button>
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
@@ -78,6 +79,7 @@
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
           <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+          <button class="btn-pill-soft" id="btn-top-vida">🧭 Vida</button>
           <button class="btn-pill-soft" id="btn-top-meditate">🧘 Meditar</button>
           <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
           <button class="btn-pill-soft" id="btn-top-recipes">📖 Recetas</button>
@@ -123,6 +125,27 @@
               <div class="glass-pill"><div class="gp-l">Cintura</div><div class="gp-v" id="gp-waist">—</div></div>
             </div>
           </div>
+        </div>
+
+        <!-- Celestial 7-Day Habit Strip + Live Moon + Quick Brain-Dump -->
+        <div class="astro-card" id="astro-card">
+          <div class="astro-head">
+            <div>
+              <div class="astro-kicker" id="astro-moon-line">🌔 Calculando fase lunar...</div>
+              <div class="astro-sub">Cada día con su astro: se ilumina según cumples tus hábitos, agua, sueño, pasos o meditación.</div>
+            </div>
+            <span class="badge badge-glass" id="astro-week-pct">Semana en curso</span>
+          </div>
+
+          <div class="astro-strip" id="astro-strip" role="list" aria-label="Astros de la semana"></div>
+          <div class="astro-detail hidden" id="astro-detail"></div>
+
+          <form class="brain-dump-bar" id="brain-dump-form">
+            <span class="bd-spark">✨</span>
+            <input type="text" id="brain-dump-input" placeholder="Suelta aquí lo que tengas en la cabeza..." autocomplete="off" />
+            <button type="submit" class="bd-add-btn">Guardar</button>
+            <button type="button" class="bd-inbox-pill" id="btn-open-inbox" title="Ver bandeja Sin fecha">🧺 <span id="inbox-count">0</span></button>
+          </form>
         </div>
 
         <!-- Cycle At-a-Glance Ribbon -->
@@ -205,6 +228,22 @@
                 </div>
               </div>
             </div>
+
+            <!-- Interactive Sleep Ring & Slider -->
+            <div class="sleep-widget" id="sleep-widget">
+              <div class="sleep-ring-box" id="sleep-ring"></div>
+              <div class="sleep-ctrl">
+                <div class="sleep-top">
+                  <strong>🌙 Sueño de anoche</strong>
+                  <span class="sleep-delta" id="sleep-delta">Meta 8 h</span>
+                </div>
+                <div class="sleep-slider-row">
+                  <button type="button" class="hydro-btn" id="sleep-dec" aria-label="Restar media hora">−</button>
+                  <input type="range" id="sleep-slider" min="4" max="11" step="0.5" value="8" aria-label="Horas de sueño" />
+                  <button type="button" class="hydro-btn plus" id="sleep-inc" aria-label="Sumar media hora">+</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="card hub-card">
@@ -213,37 +252,37 @@
               <span style="font-size:11px;font-weight:700;color:var(--primary);">Todo en un lugar</span>
             </div>
             <div class="hub-grid-4">
-              <button class="hub-tile" data-jump="gym">
+              <button class="hub-tile" data-jump="vida">
                 <div>
-                  <span class="hub-ico" style="background:var(--primary-pale);">🏋️</span>
-                  <h4>Entreno</h4>
-                  <p>Máquinas y pesos</p>
+                  <span class="hub-ico" style="background:var(--primary-pale);">🧭</span>
+                  <h4>Plan, Rueda y Casa</h4>
+                  <p>Semana, áreas y matriz 3×3</p>
                 </div>
                 <span class="hub-go">Abrir →</span>
               </button>
-              <button class="hub-tile" id="hub-library-btn">
+              <button class="hub-tile" data-jump="meditate">
+                <div>
+                  <span class="hub-ico" style="background:#EAE5FA;">🧘</span>
+                  <h4>Meditar</h4>
+                  <p>Escalera 3 a 20 min</p>
+                </div>
+                <span class="hub-go">Calma →</span>
+              </button>
+              <button class="hub-tile" id="hub-library-btn" data-jump="recipes">
                 <div>
                   <span class="hub-ico" style="background:var(--accent-pale);">📖</span>
-                  <h4>Recetarios</h4>
-                  <p>Desayunos, comidas y guías</p>
+                  <h4>Recetario</h4>
+                  <p>51 platos con foto</p>
                 </div>
-                <span class="hub-go">Ver PDFs →</span>
-              </button>
-              <button class="hub-tile" data-jump="body">
-                <div>
-                  <span class="hub-ico" style="background:var(--ok-pale);">📊</span>
-                  <h4>Cuerpo</h4>
-                  <p>Curva y cintura</p>
-                </div>
-                <span class="hub-go">Ver →</span>
+                <span class="hub-go">Cocinar →</span>
               </button>
               <button class="hub-tile" data-jump="diary">
                 <div>
-                  <span class="hub-ico" style="background:var(--gold-pale);">💛</span>
-                  <h4>Diario</h4>
-                  <p>Ánimo y autocuidado</p>
+                  <span class="hub-ico" style="background:var(--gold-pale);">🎨</span>
+                  <h4>Rueda Emocional</h4>
+                  <p>Diario y mapa corporal</p>
                 </div>
-                <span class="hub-go">Escribir →</span>
+                <span class="hub-go">Sentir →</span>
               </button>
             </div>
             <div class="anchor-quote" id="anchor-quote">
@@ -282,6 +321,24 @@
             </div>
           </div>
           <div class="bulletin-verdict" id="bul-verdict">Calculando tu boletín semanal...</div>
+
+          <!-- Weekly Reflection: Qué quiero mantener / Qué ajusto -->
+          <div class="week-reflect-box">
+            <div class="wr-grid">
+              <div class="wr-field">
+                <label for="wr-keep">🌱 Qué quiero mantener esta semana</label>
+                <textarea id="wr-keep" rows="2" placeholder="Ej. Cocinar bonito para cuidarme, salir a andar a mediodía, dormir 8 h..."></textarea>
+              </div>
+              <div class="wr-field">
+                <label for="wr-adjust">🔧 Qué ajusto la próxima semana</label>
+                <textarea id="wr-adjust" rows="2" placeholder="Ej. Dejar la cena medio lista el domingo, bajar exigencia si hay mucho estudio..."></textarea>
+              </div>
+            </div>
+            <div class="wr-foot">
+              <button type="button" class="btn-pill-soft" id="btn-go-wheel-from-bul">🕸️ Abrir Rueda de la Vida →</button>
+              <button type="button" class="btn-primary" id="btn-save-reflect">💾 Guardar revisión semanal</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -403,31 +460,111 @@
       </section>
 
       <!-- ===============================================================
-           TAB 4: 💛 DIARIO EMOCIONAL
+           TAB 4: 💛 DIARIO EMOCIONAL + RUEDA DE LAS EMOCIONES
            =============================================================== -->
       <section id="tab-diary" class="panel">
         <div class="section-head">
           <h2>Cómo me <em>siento</em></h2>
-          <p>Tu ancla de autocuidado para recordar tu energía y claridad mental en los días flojos.</p>
+          <p>Nombra lo que sientes, ubícalo en el cuerpo y guarda tu ancla de autocuidado en tu Drive.</p>
         </div>
 
-        <div class="card">
-          <div class="mood-row" id="mood-row">
-            <button type="button" class="mood-chip active" data-m="💛 Autocuidado">💛 Autocuidado</button>
-            <button type="button" class="mood-chip" data-m="⚡ Energía alta">⚡ Energía alta</button>
-            <button type="button" class="mood-chip" data-m="🌙 Buen descanso">🌙 Buen descanso</button>
-            <button type="button" class="mood-chip" data-m="🧠 Mente fresca">🧠 Mente fresca</button>
-            <button type="button" class="mood-chip" data-m="🌧️ Día flojo (cumplí)">🌧️ Día flojo (cumplí)</button>
+        <div class="sub-pill-bar" id="diary-mode-bar">
+          <button type="button" class="sub-pill active" data-dmode="wheel">🎨 Rueda de emociones</button>
+          <button type="button" class="sub-pill" data-dmode="quick">✍️ Nota rápida semanal</button>
+        </div>
+
+        <!-- Guided 4-Step Emotional Wheel Flow -->
+        <div id="diary-wheel-wrap">
+          <div class="card emo-card">
+            <div class="card-kicker">
+              <span>1 · ¿Qué estoy sintiendo ahora?</span>
+              <span class="badge badge-soft" id="emo-picked-badge">Toca un pétalo</span>
+            </div>
+
+            <div class="emo-wheel-layout">
+              <div class="emo-wheel-stage" id="emo-wheel-svg" aria-label="Rueda interactiva de emociones"></div>
+
+              <div class="emo-side-panel">
+                <div class="emo-core-label" id="emo-core-label">Elige una emoción en la rueda o toca abajo</div>
+                <div class="emo-sub-chips" id="emo-sub-chips"></div>
+
+                <div class="emo-intensity-box">
+                  <div class="emo-int-head">
+                    <span>Intensidad</span>
+                    <strong id="emo-int-val">5 / 10 · Moderada</strong>
+                  </div>
+                  <input type="range" id="emo-int-slider" min="1" max="10" step="1" value="5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="emo-step-block">
+              <div class="emo-step-title">2 · ¿Dónde lo siento en el cuerpo?</div>
+              <div class="emo-body-chips" id="emo-body-chips"></div>
+              <input type="text" id="emo-sensation" placeholder="Sensación física opcional (presión, calor, nudo, ligereza, hormigueo...)" />
+            </div>
+
+            <div class="emo-step-block">
+              <div class="emo-step-title">3 · ¿A qué responde?</div>
+              <textarea id="emo-why" rows="3" placeholder="Qué ha pasado, qué he pensado, qué necesito hoy..."></textarea>
+            </div>
+
+            <div class="emo-step-block">
+              <div class="emo-step-title">4 · ¿Necesito gestionarlo para bajar la intensidad?</div>
+              <div class="emo-manage-row">
+                <button type="button" class="emo-manage-btn active" data-manage="no">🌿 No, me basta con notarlo</button>
+                <button type="button" class="emo-manage-btn" data-manage="yes">🌊 Sí, necesito bajar revoluciones</button>
+              </div>
+              <div class="emo-calm-banner hidden" id="emo-calm-banner">
+                <span>Tu cuerpo agradece una pausa corta. Puedes hacer 3 minutos de respiración guiada ahora mismo.</span>
+                <button type="button" class="btn-pill-dark" id="btn-emo-go-meditate">🧘 3 min de calma ahora →</button>
+              </div>
+            </div>
+
+            <div class="emo-save-row">
+              <label class="emo-mirror-chk">
+                <input type="checkbox" id="emo-mirror-weekly" checked />
+                <span>Guardar también resumen en mi diario semanal del Excel</span>
+              </label>
+              <button type="button" class="btn-primary" id="btn-save-emotion">💛 Guardar en mi Drive</button>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
-            <label style="font-size:12px;font-weight:700;color:var(--muted);">Semana:</label>
-            <select id="diary-week"></select>
+
+          <!-- Patterns Card: Cuatro semanas & Lo que se repite -->
+          <div class="card" id="emo-patterns-card">
+            <div class="card-kicker">
+              <span>🔍 Lo que se repite (últimas 4 semanas)</span>
+              <span class="badge badge-soft" id="emo-count-badge">0 registros</span>
+            </div>
+            <div id="emo-patterns-body" class="emo-patterns-body"></div>
           </div>
-          <textarea id="diary-text" rows="3" style="width:100%;" placeholder="Escribe cómo te sientes hoy con las comidas, tu cuerpo, tu sueño o tu ánimo..."></textarea>
-          <div style="text-align:right;margin-top:10px;">
-            <button class="btn-primary" id="btn-save-diary">💛 Guardar en mi diario de Drive</button>
+
+          <!-- Recent Structured Emotion Entries -->
+          <div id="emo-history-list"></div>
+        </div>
+
+        <!-- Classic Weekly Quick Note (preserved 100%) -->
+        <div id="diary-quick-wrap" class="hidden">
+          <div class="card">
+            <div class="mood-row" id="mood-row">
+              <button type="button" class="mood-chip active" data-m="💛 Autocuidado">💛 Autocuidado</button>
+              <button type="button" class="mood-chip" data-m="⚡ Energía alta">⚡ Energía alta</button>
+              <button type="button" class="mood-chip" data-m="🌙 Buen descanso">🌙 Buen descanso</button>
+              <button type="button" class="mood-chip" data-m="🧠 Mente fresca">🧠 Mente fresca</button>
+              <button type="button" class="mood-chip" data-m="🌧️ Día flojo (cumplí)">🌧️ Día flojo (cumplí)</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">Semana:</label>
+              <select id="diary-week"></select>
+            </div>
+            <textarea id="diary-text" rows="3" style="width:100%;" placeholder="Escribe cómo te sientes hoy con las comidas, tu cuerpo, tu sueño o tu ánimo..."></textarea>
+            <div style="text-align:right;margin-top:10px;">
+              <button class="btn-primary" id="btn-save-diary">💛 Guardar en mi diario de Drive</button>
+            </div>
           </div>
         </div>
+
+        <div class="card-kicker" style="margin:14px 4px 8px;"><span>📖 Notas semanales guardadas en tu Excel</span></div>
         <div id="diary-list"></div>
       </section>
 
@@ -683,6 +820,180 @@
           </div>
         </div>
       </section>
+
+      <!-- ===============================================================
+           TAB 9: 🧭 VIDA (Plan semanal · Rueda de la Vida · Casa 3×3)
+           =============================================================== -->
+      <section id="tab-vida" class="panel">
+        <div class="section-head">
+          <h2>Tu espacio de <em>vida</em></h2>
+          <p>Organiza tu semana sin ruido, revisa el equilibrio de tus áreas y prioriza las cosas de casa. Todo sincronizado con tu Drive.</p>
+        </div>
+
+        <div class="sub-pill-bar" id="vida-sub-bar">
+          <button type="button" class="sub-pill active" data-vsub="plan">📅 Semana &amp; Sin fecha</button>
+          <button type="button" class="sub-pill" data-vsub="wheel">🕸️ Rueda de la Vida</button>
+          <button type="button" class="sub-pill" data-vsub="casa">🏠 Casa (Matriz 3×3)</button>
+        </div>
+
+        <!-- SUB-VIEW 1: 📅 PLANIFICADOR SEMANAL + SIN FECHA -->
+        <div id="vsub-plan">
+          <div class="card">
+            <div class="plan-head-bar">
+              <div>
+                <h3 class="plan-range-title" id="plan-range-title">Esta semana</h3>
+                <div style="font-size:12px;color:var(--muted);">Toca «+» en cualquier día o añade un bloque rápido abajo.</div>
+              </div>
+              <div class="plan-nav-btns">
+                <button type="button" class="btn-pill-soft" id="plan-prev">◀</button>
+                <button type="button" class="btn-pill-soft" id="plan-today">Hoy</button>
+                <button type="button" class="btn-pill-soft" id="plan-next">▶</button>
+              </div>
+            </div>
+
+            <form id="plan-add-form" class="plan-add-grid">
+              <select id="plan-day-sel" aria-label="Día"></select>
+              <input type="time" id="plan-time-in" aria-label="Hora opcional" />
+              <input type="text" id="plan-title-in" placeholder="Ej. Piano, Estudio, Gimnasio, Cita..." required />
+              <select id="plan-tag-sel" aria-label="Categoría">
+                <option value="personal">🌿 Personal</option>
+                <option value="gym">🏋️ Entreno</option>
+                <option value="musica">🎵 Música</option>
+                <option value="estudio">📚 Estudio</option>
+                <option value="casa">🏠 Casa</option>
+              </select>
+              <button type="submit" class="btn-primary">+ Añadir</button>
+            </form>
+          </div>
+
+          <div class="week-cal-grid" id="week-cal-grid"></div>
+
+          <!-- Sin fecha / Brain Dump Inbox -->
+          <div class="card">
+            <div class="card-kicker">
+              <span>🧺 Sin fecha · Tareas y notas en espera</span>
+              <span class="badge badge-soft" id="sin-fecha-cnt">0 en espera</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Aquí llegan las ideas que sueltas en la portada y las tareas que aún no tienen día. Asígnalas a la semana cuando quieras.</p>
+            <form id="inbox-add-form" class="inbox-add-row">
+              <input type="text" id="inbox-add-input" placeholder="Añadir tarea sin fecha..." required />
+              <button type="submit" class="btn-pill-dark">+ Guardar</button>
+            </form>
+            <div id="sin-fecha-list" class="sin-fecha-list"></div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW 2: 🕸️ RUEDA DE LA VIDA + REVISIÓN SEMANAL -->
+        <div id="vsub-wheel" class="hidden">
+          <div class="card">
+            <div class="controls-top" style="margin-bottom:6px;">
+              <div>
+                <h3 style="font-size:16px;font-weight:800;">🕸️ Rueda de la Vida</h3>
+                <p style="font-size:12px;color:var(--muted);">Puntúa del 0 al 10 cómo sientes cada área este mes para ver tu equilibrio real de un vistazo.</p>
+              </div>
+              <select id="wheel-month-select" aria-label="Mes"></select>
+            </div>
+
+            <div class="wheel-kpis" id="wheel-kpis"></div>
+
+            <div class="wheel-layout">
+              <div class="wheel-svg-box" id="wheel-radar-svg"></div>
+              <div class="wheel-sliders" id="wheel-sliders"></div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+              <button type="button" class="btn-primary" id="btn-save-wheel">💾 Guardar Rueda del mes en Drive</button>
+            </div>
+          </div>
+
+          <!-- Mirrored Weekly Reflection inside Wheel -->
+          <div class="card">
+            <div class="card-kicker">
+              <span>✨ Revisión de la semana</span>
+              <span class="badge badge-soft" id="wheel-ref-wk">Semana activa</span>
+            </div>
+            <div class="wr-grid">
+              <div class="wr-field">
+                <label for="wr2-keep">🌱 Qué quiero mantener</label>
+                <textarea id="wr2-keep" rows="2" placeholder="Lo que te ha sentado bien esta semana..."></textarea>
+              </div>
+              <div class="wr-field">
+                <label for="wr2-adjust">🔧 Qué ajusto la próxima</label>
+                <textarea id="wr2-adjust" rows="2" placeholder="Un pequeño ajuste realista para mejorar..."></textarea>
+              </div>
+            </div>
+            <div style="text-align:right;margin-top:10px;">
+              <button type="button" class="btn-primary" id="btn-save-reflect-2">💾 Guardar revisión semanal</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW 3: 🏠 CASA (MATRIZ 3×3 PRIORIDAD × URGENCIA) -->
+        <div id="vsub-casa" class="hidden">
+          <div class="card">
+            <div class="card-kicker">
+              <span>🏠 Arreglos, compras y mejoras de casa</span>
+              <span class="badge badge-soft" id="casa-count-badge">0 pendientes</span>
+            </div>
+
+            <form id="casa-add-form" class="casa-add-grid">
+              <input type="text" id="casa-title-in" placeholder="Ej. Cambiar bombilla entrada, revisar armario cocina..." required style="grid-column:1 / -1;" />
+              <select id="casa-prio-in" aria-label="Prioridad">
+                <option value="3">⬆️ Prioridad Alta</option>
+                <option value="2" selected>➡️ Prioridad Media</option>
+                <option value="1">⬇️ Prioridad Baja</option>
+              </select>
+              <select id="casa-urg-in" aria-label="Urgencia">
+                <option value="3">🔥 Urgente</option>
+                <option value="2" selected>⏳ Pronto</option>
+                <option value="1">🌿 Sin prisa</option>
+              </select>
+              <input type="number" id="casa-budget-in" min="0" step="1" placeholder="Presupuesto € (opc.)" />
+              <input type="date" id="casa-due-in" aria-label="Fecha límite opcional" title="Si vence en menos de 7 días cuenta como urgente" />
+              <button type="submit" class="btn-primary" style="grid-column:1 / -1;">+ Añadir a Casa</button>
+            </form>
+          </div>
+
+          <!-- 3x3 Priority x Urgency Visual Matrix -->
+          <div class="card casa-matrix-card">
+            <div class="casa-matrix-layout">
+              <div class="casa-matrix-wrap">
+                <div class="casa-y-label">Prioridad</div>
+                <div class="casa-grid-outer">
+                  <div class="casa-y-ticks"><span>Alta</span><span>Media</span><span>Baja</span></div>
+                  <div class="casa-grid-3x3" id="casa-grid-3x3"></div>
+                  <div></div>
+                  <div class="casa-x-ticks"><span>Sin prisa</span><span>Pronto</span><span>Urgente</span></div>
+                  <div></div>
+                  <div class="casa-x-label">Urgencia</div>
+                </div>
+              </div>
+
+              <div class="casa-summary-side">
+                <div class="casa-stat-big" id="casa-stat-pending">0 cosas pendientes</div>
+                <div class="casa-stat-budget" id="casa-stat-budget">Presupuesto previsto: 0 €</div>
+                <p class="casa-matrix-hint">Cuanto más arriba y a la derecha, antes conviene hacerlo. Los números indican el orden de la lista. Lo que vence en menos de 7 días sube automáticamente a <strong>Urgente</strong>.</p>
+                <button type="button" class="btn-pill-dark" id="btn-casa-whatsapp" style="width:100%;justify-content:center;margin-top:8px;">📲 Copiar lista de Casa para WhatsApp</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker"><span>🔥 Primero</span></div>
+            <div id="casa-list-first" class="casa-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker"><span>🌿 Cuando haya hueco</span></div>
+            <div id="casa-list-later" class="casa-list"></div>
+          </div>
+
+          <details class="card" id="casa-done-details" style="padding:14px 18px;">
+            <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted);">✓ Completadas (<span id="casa-done-cnt">0</span>)</summary>
+            <div id="casa-list-done" class="casa-list" style="margin-top:10px;"></div>
+          </details>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -795,5 +1106,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="./app.js"></script>
+  <script src="./life-modules.js"></script>
 </body>
 </html>
