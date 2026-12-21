@@ -749,94 +749,8 @@
     const cntTop = document.getElementById("inbox-count");
     if (cntTop) cntTop.textContent = String(inboxPending.length);
 
-    const grid = document.getElementById("week-cal-grid");
-    const daySel = document.getElementById("plan-day-sel");
-    if (!grid || !daySel) return;
-
-    const baseMon = addDays(mondayOf(new Date()), planWeekOffset * 7);
-    const sun = addDays(baseMon, 6);
-    const fmtShort = (d) => new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" }).format(d);
-    const rangeEl = document.getElementById("plan-range-title");
-    if (rangeEl) {
-      rangeEl.textContent = (planWeekOffset === 0 ? "Esta semana · " : "Semana · ") + fmtShort(baseMon) + " – " + fmtShort(sun);
-    }
-
-    const dayNames = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-    const tk = todayKey();
-    const prevSelVal = daySel.value;
-    daySel.innerHTML = "";
-    const weekDays = [];
-
-    for (let i = 0; i < 7; i++) {
-      const dt = addDays(baseMon, i);
-      const iso = isoOfDate(dt);
-      weekDays.push({ iso, name: dayNames[i], num: dt.getDate(), isToday: iso === tk });
-      const opt = document.createElement("option");
-      opt.value = iso;
-      opt.textContent = dayNames[i].slice(0, 3) + " " + dt.getDate();
-      if (prevSelVal === iso || (!prevSelVal && iso === tk)) opt.selected = true;
-      daySel.appendChild(opt);
-    }
-
-    grid.innerHTML = "";
-    weekDays.forEach((wd) => {
-      const items = planState.events
-        .filter((ev) => ev.date === wd.iso)
-        .sort((a, b) => String(a.time || "99:99").localeCompare(String(b.time || "99:99")));
-
-      const col = document.createElement("div");
-      col.className = "cal-day-card" + (wd.isToday ? " today" : "");
-
-      const head = document.createElement("div");
-      head.className = "cal-day-head";
-      head.innerHTML =
-        '<div><span class="cd-name">' + wd.name + '</span> <span class="cd-num">' + wd.num + '</span>' +
-        (wd.isToday ? ' <span class="cd-now">HOY</span>' : '') + '</div>' +
-        '<button type="button" class="cd-plus" title="Añadir a ' + wd.name + '">+</button>';
-      head.querySelector(".cd-plus").onclick = () => {
-        daySel.value = wd.iso;
-        const inp = document.getElementById("plan-title-in");
-        if (inp) { inp.focus(); inp.scrollIntoView({ behavior: "smooth", block: "center" }); }
-      };
-      col.appendChild(head);
-
-      const body = document.createElement("div");
-      body.className = "cal-day-items";
-      if (!items.length) {
-        body.innerHTML = '<div class="cd-empty">Día libre</div>';
-      } else {
-        items.forEach((ev) => {
-          const tg = PLAN_TAGS[ev.tag] || PLAN_TAGS.personal;
-          const row = document.createElement("div");
-          row.className = "cal-ev" + (ev.done ? " done" : "");
-          row.style.borderLeftColor = tg.color;
-          row.innerHTML =
-            '<button type="button" class="cal-chk" aria-label="Marcar hecho">' + (ev.done ? "✓" : "") + '</button>' +
-            '<div class="cal-ev-txt">' +
-              (ev.time ? '<span class="cal-ev-time">' + esc(ev.time) + '</span> ' : '') +
-              '<span>' + tg.icon + ' ' + esc(ev.title) + '</span>' +
-            '</div>' +
-            '<button type="button" class="cal-del" aria-label="Borrar">×</button>';
-          row.querySelector(".cal-chk").onclick = () => {
-            ev.done = !ev.done;
-            renderPlan();
-            scheduleSavePlan("");
-          };
-          row.querySelector(".cal-del").onclick = () => {
-            planState.events = planState.events.filter((x) => x.id !== ev.id);
-            renderPlan();
-            scheduleSavePlan("🗑️ Bloque eliminado");
-          };
-          body.appendChild(row);
-        });
-      }
-      col.appendChild(body);
-      grid.appendChild(col);
-    });
-
-    // Render Sin Fecha / Inbox
     const sfCnt = document.getElementById("sin-fecha-cnt");
-    if (sfCnt) sfCnt.textContent = inboxPending.length + " en espera";
+    if (sfCnt) sfCnt.textContent = inboxPending.length + (inboxPending.length === 1 ? " nota" : " notas");
 
     const sfList = document.getElementById("sin-fecha-list");
     if (sfList) {
@@ -847,33 +761,15 @@
         planState.inbox.forEach((item) => {
           const row = document.createElement("div");
           row.className = "sf-item" + (item.done ? " done" : "");
-
-          const selOpts = weekDays.map((wd) => '<option value="' + wd.iso + '">' + wd.name.slice(0, 3) + ' ' + wd.num + '</option>').join("");
           row.innerHTML =
-            '<button type="button" class="cal-chk">' + (item.done ? "✓" : "") + '</button>' +
+            '<button type="button" class="cal-chk" aria-label="Marcar">' + (item.done ? "✓" : "") + '</button>' +
             '<div class="sf-txt">' + esc(item.text) + '</div>' +
-            '<select class="sf-assign" aria-label="Pasar a un día"><option value="">📅 Pasar a día...</option>' + selOpts + '</select>' +
             '<button type="button" class="cal-del" aria-label="Borrar">×</button>';
 
           row.querySelector(".cal-chk").onclick = () => {
             item.done = !item.done;
             renderPlan();
             scheduleSavePlan("");
-          };
-          row.querySelector(".sf-assign").onchange = (e) => {
-            const targetDate = e.target.value;
-            if (!targetDate) return;
-            planState.events.push({
-              id: "ev_" + Date.now(),
-              date: targetDate,
-              time: "",
-              title: item.text,
-              tag: "personal",
-              done: false
-            });
-            planState.inbox = planState.inbox.filter((x) => x.id !== item.id);
-            renderPlan();
-            scheduleSavePlan("📅 Pasado a tu semana");
           };
           row.querySelector(".cal-del").onclick = () => {
             planState.inbox = planState.inbox.filter((x) => x.id !== item.id);

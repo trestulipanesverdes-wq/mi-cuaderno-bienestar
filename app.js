@@ -110,6 +110,42 @@ function getConfig() {
   };
 }
 
+const STORAGE_MODE = "bienestar_night_mode";
+
+function applyNightMode(mode) {
+  const isNight = mode === "night";
+  if (isNight) {
+    document.body.setAttribute("data-mode", "night");
+  } else {
+    document.body.removeAttribute("data-mode");
+  }
+  localStorage.setItem(STORAGE_MODE, isNight ? "night" : "day");
+
+  const meta = document.getElementById("meta-theme-color");
+  const curTheme = localStorage.getItem(STORAGE_THEME) || "editorial";
+  if (meta) meta.setAttribute("content", isNight ? "#15111E" : (THEME_META[curTheme] || "#262040"));
+
+  ["btn-night-toggle", "sb-night"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = isNight ? "☀️" : "🌙";
+      el.title = isNight ? "Cambiar a Modo Día" : "Cambiar a Modo Noche chill";
+    }
+  });
+  document.querySelectorAll(".mode-opt").forEach((el) => {
+    el.classList.toggle("active", el.dataset.mode === (isNight ? "night" : "day"));
+  });
+  if (window.LifeModules && typeof window.LifeModules.renderAll === "function" && appData) {
+    try { window.LifeModules.renderAll(appData); } catch {}
+  }
+}
+
+function toggleNightMode() {
+  const isNight = document.body.getAttribute("data-mode") === "night";
+  applyNightMode(isNight ? "day" : "night");
+  showToast(isNight ? "☀️ Modo Día activado" : "🌙 Modo Noche chill activado");
+}
+
 function applyTheme(theme) {
   const t = THEME_META[theme] ? theme : "editorial";
   if (t === "editorial") {
@@ -119,7 +155,8 @@ function applyTheme(theme) {
   }
   localStorage.setItem(STORAGE_THEME, t);
   const meta = document.getElementById("meta-theme-color");
-  if (meta) meta.setAttribute("content", THEME_META[t]);
+  const isNight = document.body.getAttribute("data-mode") === "night";
+  if (meta) meta.setAttribute("content", isNight ? "#15111E" : THEME_META[t]);
   document.querySelectorAll(".theme-opt").forEach((el) => {
     el.classList.toggle("active", el.dataset.theme === t);
   });
@@ -2547,6 +2584,19 @@ document.querySelectorAll(".med-style-btn").forEach((b) => {
   };
 });
 
+// Night / Day Chill Mode buttons
+["btn-night-toggle", "sb-night"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = toggleNightMode;
+});
+document.querySelectorAll(".mode-opt").forEach((el) => {
+  el.onclick = () => {
+    const m = el.dataset.mode === "night" ? "night" : "day";
+    applyNightMode(m);
+    showToast(m === "night" ? "🌙 Modo Noche chill activado" : "☀️ Modo Día activado");
+  };
+});
+
 // Service Worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -2557,6 +2607,7 @@ if ("serviceWorker" in navigator) {
 // Boot
 (function boot() {
   applyTheme(localStorage.getItem(STORAGE_THEME) || "editorial");
+  applyNightMode(localStorage.getItem(STORAGE_MODE) || "day");
   initSelectors();
 
   const params = new URLSearchParams(window.location.search);

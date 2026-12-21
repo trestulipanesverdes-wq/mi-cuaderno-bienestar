@@ -2745,3 +2745,159 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
 .casa-row-main { flex: 1; min-width: 0; }
 .casa-row-title { font-size: 13.5px; font-weight: 700; }
 .casa-row-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+
+/* =========================================================================
+   MODO NOCHE CHILL (Warm Candlelit Dark Sanctuary — Low Blue Light)
+   ========================================================================= */
+.mode-switch-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mode-opt {
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.mode-opt.active {
+  background: var(--cta-bg);
+  color: #FFFFFF;
+  border-color: var(--cta-bg);
+}
+
+body[data-mode="night"] {
+  --bg: #15111E;
+  --card: #1F192C;
+  --card-pure: #261F36;
+  --border: #362D4A;
+  --ink: #F2EAE0;
+  --muted: #ADA3BE;
+
+  --primary: #C4B5F4;
+  --primary-dark: #E2D9FB;
+  --primary-pale: rgba(196, 181, 244, 0.16);
+
+  --hero-bg: linear-gradient(135deg, #1E1730 0%, #322652 58%, #221B3A 100%);
+  --lime: #D9F274;
+  --lime-ink: #171321;
+
+  --olive-bg: linear-gradient(155deg, #3D4A2B 0%, #2C3620 100%);
+  --olive-ink: #F2EFE2;
+  --olive-bar: #CFE37B;
+
+  --accent: #E89673;
+  --accent-pale: rgba(232, 150, 115, 0.16);
+  --gold: #E4B45E;
+  --gold-pale: rgba(228, 180, 94, 0.15);
+  --blue: #7CB5E6;
+  --blue-pale: rgba(124, 181, 230, 0.15);
+
+  --ok: #6AD199;
+  --ok-pale: rgba(106, 209, 153, 0.15);
+  --warn: #EDB855;
+  --warn-pale: rgba(237, 184, 85, 0.16);
+  --err: #EB7B6A;
+
+  --cta-bg: #D9F274;
+  --cta-ink: #171321;
+
+  --shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+body[data-mode="night"][data-theme="coral"] {
+  --bg: #1B1218;
+  --card: #271A22;
+  --card-pure: #31212B;
+  --border: #48303E;
+  --primary: #F08AA4;
+  --primary-dark: #FAD0DB;
+  --primary-pale: rgba(240, 138, 164, 0.16);
+  --hero-bg: linear-gradient(135deg, #521F34 0%, #82314F 58%, #91472E 100%);
+  --lime: #FFE37A;
+  --cta-bg: #FFE37A;
+  --cta-ink: #1E1318;
+}
+
+body[data-mode="night"][data-theme="sage"] {
+  --bg: #111917;
+  --card: #1A2623;
+  --card-pure: #21302C;
+  --border: #314540;
+  --primary: #8AD1B4;
+  --primary-dark: #C8EFE0;
+  --primary-pale: rgba(138, 209, 180, 0.16);
+  --hero-bg: linear-gradient(135deg, #163029 0%, #244B40 62%, #193830 100%);
+  --lime: #D5F073;
+  --cta-bg: #D5F073;
+  --cta-ink: #13221D;
+}
+
+/* Smooth dark-surface adaptations for buttons, inputs, modals & dock */
+body[data-mode="night"] .btn-pill-dark,
+body[data-mode="night"] .sub-pill.active,
+body[data-mode="night"] .mode-opt.active,
+body[data-mode="night"] .bd-add-btn,
+body[data-mode="night"] .med-step.active,
+body[data-mode="night"] .rec-pill.active {
+  color: var(--cta-ink) !important;
+}
+body[data-mode="night"] input,
+body[data-mode="night"] select,
+body[data-mode="night"] textarea {
+  background: #171222;
+  color: var(--ink);
+  border-color: var(--border);
+}
+body[data-mode="night"] .brain-dump-bar {
+  background: rgba(21, 17, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+body[data-mode="night"] .brain-dump-bar input {
+  color: var(--ink);
+}
+body[data-mode="night"] .sidebar,
+body[data-mode="night"] .bottom-nav,
+body[data-mode="night"] .modal-box,
+body[data-mode="night"] .rec-modal-box {
+  background: var(--card-pure);
+  border-color: var(--border);
+}
+body[data-mode="night"] .cycle-glance {
+  background: linear-gradient(135deg, #2C1D2B 0%, #241A2E 100%);
+  border-color: #4A3049;
+}
+body[data-mode="night"] .cg-title,
+body[data-mode="night"] .cg-next { color: #F5DCE6; }
+body[data-mode="night"] .anchor-quote {
+  background: rgba(228, 180, 94, 0.10);
+  border-color: rgba(228, 180, 94, 0.25);
+}
+body[data-mode="night"] .emo-calm-banner {
+  background: rgba(106, 209, 153, 0.14);
+  border-color: rgba(106, 209, 153, 0.35);
+  color: #C9F5DC;
+}
+body[data-mode="night"] .med-step.done,
+body[data-mode="night"] .wk-mini-item.done {
+  background: rgba(106, 209, 153, 0.12);
+  border-color: rgba(106, 209, 153, 0.35);
+}
+body[data-mode="night"] .ew-core-txt { fill: #171321; }
+body[data-mode="night"] .ew-sub-txt { fill: #251F31; }
+body[data-mode="night"] .casa-pin {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+body[data-mode="night"] .hydro-glass {
+  background: rgba(124, 181, 230, 0.12);
+  border-color: rgba(124, 181, 230, 0.3);
+}

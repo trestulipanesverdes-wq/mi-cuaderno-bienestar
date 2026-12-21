@@ -66,6 +66,7 @@
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
+        <button class="sb-btn" id="sb-night" title="Modo noche / día">🌙</button>
         <button class="sb-btn" id="sb-library" title="Guías y PDFs de Drive">📁</button>
         <a id="sb-sheet-link" class="sb-btn hidden" href="#" target="_blank" rel="noopener" title="Abrir mi Excel en Drive">📄</a>
         <button class="sb-btn" id="sb-settings" title="Ajustes y colores">⚙️</button>
@@ -84,6 +85,7 @@
           <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
           <button class="btn-pill-soft" id="btn-top-recipes">📖 Recetas</button>
           <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener">📄 Excel</a>
+          <button class="btn-pill-soft" id="btn-night-toggle" title="Cambiar entre modo día y noche">🌙</button>
           <button class="btn-pill-soft" id="btn-refresh">↻</button>
           <button class="btn-pill-soft" id="btn-settings">⚙️</button>
         </div>
@@ -822,69 +824,38 @@
       </section>
 
       <!-- ===============================================================
-           TAB 9: 🧭 VIDA (Plan semanal · Rueda de la Vida · Casa 3×3)
+           TAB 9: 🧭 VIDA (Rueda de la Vida · Casa 3×3 · En la cabeza)
            =============================================================== -->
       <section id="tab-vida" class="panel">
         <div class="section-head">
           <h2>Tu espacio de <em>vida</em></h2>
-          <p>Organiza tu semana sin ruido, revisa el equilibrio de tus áreas y prioriza las cosas de casa. Todo sincronizado con tu Drive.</p>
+          <p>Revisa el equilibrio de tus áreas, prioriza las cosas de casa y vacía tu cabeza sin duplicar tu Google Calendar.</p>
         </div>
 
         <div class="sub-pill-bar" id="vida-sub-bar">
-          <button type="button" class="sub-pill active" data-vsub="plan">📅 Semana &amp; Sin fecha</button>
-          <button type="button" class="sub-pill" data-vsub="wheel">🕸️ Rueda de la Vida</button>
+          <button type="button" class="sub-pill active" data-vsub="wheel">🕸️ Rueda de la Vida</button>
           <button type="button" class="sub-pill" data-vsub="casa">🏠 Casa (Matriz 3×3)</button>
+          <button type="button" class="sub-pill" data-vsub="plan">🧺 En la cabeza</button>
         </div>
 
-        <!-- SUB-VIEW 1: 📅 PLANIFICADOR SEMANAL + SIN FECHA -->
-        <div id="vsub-plan">
-          <div class="card">
-            <div class="plan-head-bar">
-              <div>
-                <h3 class="plan-range-title" id="plan-range-title">Esta semana</h3>
-                <div style="font-size:12px;color:var(--muted);">Toca «+» en cualquier día o añade un bloque rápido abajo.</div>
-              </div>
-              <div class="plan-nav-btns">
-                <button type="button" class="btn-pill-soft" id="plan-prev">◀</button>
-                <button type="button" class="btn-pill-soft" id="plan-today">Hoy</button>
-                <button type="button" class="btn-pill-soft" id="plan-next">▶</button>
-              </div>
-            </div>
-
-            <form id="plan-add-form" class="plan-add-grid">
-              <select id="plan-day-sel" aria-label="Día"></select>
-              <input type="time" id="plan-time-in" aria-label="Hora opcional" />
-              <input type="text" id="plan-title-in" placeholder="Ej. Piano, Estudio, Gimnasio, Cita..." required />
-              <select id="plan-tag-sel" aria-label="Categoría">
-                <option value="personal">🌿 Personal</option>
-                <option value="gym">🏋️ Entreno</option>
-                <option value="musica">🎵 Música</option>
-                <option value="estudio">📚 Estudio</option>
-                <option value="casa">🏠 Casa</option>
-              </select>
-              <button type="submit" class="btn-primary">+ Añadir</button>
-            </form>
-          </div>
-
-          <div class="week-cal-grid" id="week-cal-grid"></div>
-
-          <!-- Sin fecha / Brain Dump Inbox -->
+        <!-- SUB-VIEW 1: 🧺 EN LA CABEZA (Notas rápidas sueltas, sin calendario) -->
+        <div id="vsub-plan" class="hidden">
           <div class="card">
             <div class="card-kicker">
-              <span>🧺 Sin fecha · Tareas y notas en espera</span>
-              <span class="badge badge-soft" id="sin-fecha-cnt">0 en espera</span>
+              <span>🧺 En la cabeza · Notas e ideas sueltas</span>
+              <span class="badge badge-soft" id="sin-fecha-cnt">0 notas</span>
             </div>
-            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Aquí llegan las ideas que sueltas en la portada y las tareas que aún no tienen día. Asígnalas a la semana cuando quieras.</p>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Aquí se guardan los pensamientos e ideas rápidas que sueltas en la portada para despejar la mente.</p>
             <form id="inbox-add-form" class="inbox-add-row">
-              <input type="text" id="inbox-add-input" placeholder="Añadir tarea sin fecha..." required />
+              <input type="text" id="inbox-add-input" placeholder="Soltar una idea o recordatorio..." required />
               <button type="submit" class="btn-pill-dark">+ Guardar</button>
             </form>
             <div id="sin-fecha-list" class="sin-fecha-list"></div>
           </div>
         </div>
 
-        <!-- SUB-VIEW 2: 🕸️ RUEDA DE LA VIDA + REVISIÓN SEMANAL -->
-        <div id="vsub-wheel" class="hidden">
+        <!-- SUB-VIEW 2: 🕸️ RUEDA DE LA VIDA + REVISIÓN SEMANAL (DEFAULT) -->
+        <div id="vsub-wheel">
           <div class="card">
             <div class="controls-top" style="margin-bottom:6px;">
               <div>
@@ -1013,6 +984,12 @@
       <div class="modal-head">
         <h3 style="font-size:17px;font-weight:800;">⚙️ Ajustes y colores</h3>
         <button class="btn-pill-soft" id="btn-close-settings">✕ Cerrar</button>
+      </div>
+
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🌗 Ambiente de pantalla</div>
+      <div class="mode-switch-row" style="margin-bottom:14px;">
+        <button type="button" class="mode-opt active" data-mode="day">☀️ Modo Día</button>
+        <button type="button" class="mode-opt" data-mode="night">🌙 Modo Noche chill</button>
       </div>
 
       <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🎨 Estilo visual</div>
