@@ -1742,3 +1742,202 @@ td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
   line-height: 1.45;
   margin-bottom: 14px;
 }
+
+/* =========================================================================
+   Progressive Meditation Studio ("🧘 Meditar · 3 → 5 → 7 → 10 → 15 → 20 min")
+   ========================================================================= */
+.med-stage {
+  background: linear-gradient(145deg, #1E1A36 0%, #2E2752 52%, #243846 100%);
+  color: #FFFFFF;
+  border-radius: 26px;
+  padding: 24px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.med-stage-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.med-orb-wrap {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin: 10px auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.med-orb-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(212, 242, 87, 0.28) 0%, rgba(126, 200, 248, 0.14) 55%, transparent 72%);
+  transform: scale(0.84);
+  transition: transform 4s ease-in-out;
+}
+.med-orb-wrap.inhale .med-orb-halo { transform: scale(1.12); transition: transform 4s ease-in-out; }
+.med-orb-wrap.exhale .med-orb-halo { transform: scale(0.82); transition: transform 6s ease-in-out; }
+
+.med-orb-core {
+  position: relative;
+  width: 146px;
+  height: 146px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 2px solid rgba(212, 242, 87, 0.55);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 36px rgba(212, 242, 87, 0.15);
+  transition: transform 4s ease-in-out;
+}
+.med-orb-wrap.inhale .med-orb-core { transform: scale(1.07); transition: transform 4s ease-in-out; }
+.med-orb-wrap.exhale .med-orb-core { transform: scale(0.95); transition: transform 6s ease-in-out; }
+
+.med-clock {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  line-height: 1;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.med-breath-cue {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--lime);
+  margin-top: 6px;
+}
+
+.med-live-prompt {
+  max-width: 520px;
+  margin: 0 auto 16px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #F7F5EE;
+}
+.med-live-prompt strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--lime);
+  margin-bottom: 4px;
+}
+
+.med-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.med-start-btn {
+  background: var(--lime);
+  color: var(--lime-ink);
+  border: none;
+  border-radius: 99px;
+  padding: 11px 24px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.med-sec-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 99px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.med-sec-btn.active {
+  background: rgba(212, 242, 87, 0.22);
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.med-ladder {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+@media (min-width: 640px) {
+  .med-ladder { grid-template-columns: repeat(6, 1fr); }
+}
+.med-step {
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.med-step .ms-n { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.med-step .ms-m { font-family: var(--font-serif); font-size: 24px; line-height: 1.1; margin-top: 2px; }
+.med-step .ms-s { font-size: 10px; font-weight: 700; margin-top: 2px; color: var(--muted); }
+.med-step.done { background: #F4FBF6; border-color: #B4DEC4; }
+.med-step.done .ms-s { color: var(--ok); }
+.med-step.active { background: var(--cta-bg); color: #FFFFFF; border-color: var(--cta-bg); }
+.med-step.active .ms-n, .med-step.active .ms-s { color: var(--lime); }
+
+.med-style-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (min-width: 640px) {
+  .med-style-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.med-style-btn {
+  text-align: left;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 15px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.med-style-btn.active {
+  background: var(--primary-pale);
+  border-color: var(--primary);
+}
+.med-style-btn strong { display: block; font-size: 13px; margin-bottom: 3px; }
+.med-style-btn span { font-size: 11.5px; color: var(--muted); line-height: 1.35; display: block; }
+
+.med-guide-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .med-guide-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.med-guide-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.med-guide-box strong { display: block; font-size: 11.5px; color: var(--primary-dark); margin-bottom: 4px; }

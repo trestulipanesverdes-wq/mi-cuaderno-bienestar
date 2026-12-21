@@ -61,6 +61,7 @@
         <button class="sb-btn" data-tab="steps" title="Pasos (NEAT)">👟</button>
         <button class="sb-btn" data-tab="shop" title="Lista de la compra">🛒</button>
         <button class="sb-btn" data-tab="recipes" title="Recetario Visual">📖</button>
+        <button class="sb-btn" data-tab="meditate" title="Meditación progresiva">🧘</button>
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
@@ -77,6 +78,7 @@
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
           <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+          <button class="btn-pill-soft" id="btn-top-meditate">🧘 Meditar</button>
           <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
           <button class="btn-pill-soft" id="btn-top-recipes">📖 Recetas</button>
           <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener">📄 Excel</a>
@@ -598,6 +600,87 @@
 
         <div class="rec-grid" id="rec-grid">
           <div class="loading-box">⏳ Cargando tu recetario visual...</div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           TAB 8: 🧘 MEDITACIÓN PROGRESIVA (3 → 5 → 7 → 10 → 15 → 20 min)
+           =============================================================== -->
+      <section id="tab-meditate" class="panel">
+        <div class="section-head">
+          <h2>Meditación <em>progresiva</em></h2>
+          <p>De menos a más para crear el hábito sin esfuerzo: empieza por 3 minutos y ve subiendo cuando te resulte cómodo.</p>
+        </div>
+
+        <!-- Serene Breathing Stage -->
+        <div class="med-stage">
+          <div class="med-stage-top">
+            <span class="badge badge-glass" id="med-stage-badge">Nivel 1 · 3 min</span>
+            <span style="font-size:12px;opacity:0.85;font-weight:700;" id="med-stats-txt">0 sesiones · 0 min de calma</span>
+          </div>
+
+          <div class="med-orb-wrap" id="med-orb">
+            <div class="med-orb-halo"></div>
+            <div class="med-orb-core">
+              <div class="med-clock" id="med-clock">03:00</div>
+              <div class="med-breath-cue" id="med-breath-cue">LISTA</div>
+            </div>
+          </div>
+
+          <div class="med-live-prompt">
+            <strong id="med-cue-title">🪷 Antes de empezar</strong>
+            <span id="med-cue-body">Apoya los pies en el suelo, suelta los hombros y pulsa «Empezar». Te iré guiando paso a paso con campana suave.</span>
+          </div>
+
+          <div class="med-controls">
+            <button type="button" class="med-start-btn" id="med-btn-start">▶ Empezar sesión</button>
+            <button type="button" class="med-sec-btn hidden" id="med-btn-pause">⏸ Pausar</button>
+            <button type="button" class="med-sec-btn hidden" id="med-btn-reset">↺ Reiniciar</button>
+            <button type="button" class="med-sec-btn" id="med-btn-voice" title="Activar o silenciar indicaciones habladas suaves">🔇 Solo campana</button>
+            <button type="button" class="med-sec-btn" id="med-btn-log-manual" title="Registrar sesión sin usar el reloj">✓ Marcar hecha hoy</button>
+          </div>
+        </div>
+
+        <!-- Progressive Habit Ladder -->
+        <div class="card">
+          <div class="card-kicker">
+            <span>🪜 Tu escalera progresiva de hábito</span>
+            <span class="badge badge-ok" id="med-next-goal">Nivel 1 · 3 min</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:6px;" id="med-ladder-sub">Completa 5 sesiones de 3 minutos para desbloquear cómodamente los 5 minutos (puedes elegir cualquier duración cuando quieras).</p>
+          <div class="med-ladder" id="med-ladder"></div>
+          <div class="prog-track"><div id="med-prog-fill" class="prog-fill" style="width:0%"></div></div>
+        </div>
+
+        <!-- Technique Selector (Lama Rinchen / David Lynch / NSDR) -->
+        <div class="card">
+          <div class="card-kicker"><span>✨ Elige tu estilo de hoy</span></div>
+          <div class="med-style-grid" id="med-style-grid">
+            <button type="button" class="med-style-btn active" data-mstyle="rinchen">
+              <strong>🪷 Calma Mental (Lama Rinchen)</strong>
+              <span>Atención suave a la respiración. Si te distraes, sonríes y vuelves al ancla sin juzgarte.</span>
+            </button>
+            <button type="button" class="med-style-btn" data-mstyle="lynch">
+              <strong>🐟 Sin Esfuerzo / Mantra (David Lynch)</strong>
+              <span>Suelta la concentración rígida y deja flotar suavemente una palabra tranquila («calma» o «so-hum»).</span>
+            </button>
+            <button type="button" class="med-style-btn" data-mstyle="nsdr">
+              <strong>🌙 Escaneo Corporal / NSDR</strong>
+              <span>Suelta tensión de pies a cabeza. Ideal como recarga corta por la tarde o antes de dormir.</span>
+            </button>
+          </div>
+          <div class="med-guide-grid" id="med-guide-grid"></div>
+        </div>
+
+        <!-- Meditation History -->
+        <div class="card">
+          <div class="card-kicker"><span>📅 Tus sesiones guardadas (en tu Excel de Drive)</span></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Fecha</th><th>Sesión</th></tr></thead>
+              <tbody id="med-history-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>

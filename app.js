@@ -317,6 +317,7 @@ function renderAll() {
   renderWeeklyBulletin();
   renderLibrary();
   renderShop();
+  renderMeditate();
   renderGym();
   renderBody();
   renderSteps();
@@ -2121,6 +2122,377 @@ document.getElementById("shop-add-form").onsubmit = (e) => {
   saveShopCustomAndNeed();
   showToast("🛒 Añadido y marcado: " + nm);
 };
+
+// =========================================================================
+// Progressive Meditation Studio ("🧘 Meditar · 3 → 5 → 7 → 10 → 15 → 20 min")
+// =========================================================================
+const MED_LEVELS = [
+  { level: 1, min: 3,  unlockAt: 0,  nextAt: 5,  tag: "Hábito" },
+  { level: 2, min: 5,  unlockAt: 5,  nextAt: 10, tag: "Ritmo" },
+  { level: 3, min: 7,  unlockAt: 10, nextAt: 15, tag: "Quietud" },
+  { level: 4, min: 10, unlockAt: 15, nextAt: 22, tag: "Foco" },
+  { level: 5, min: 15, unlockAt: 22, nextAt: 30, tag: "Profundo" },
+  { level: 6, min: 20, unlockAt: 30, nextAt: 45, tag: "Océano" }
+];
+
+const MED_STYLES = {
+  rinchen: {
+    name: "Calma Mental (Lama Rinchen)",
+    short: "Calma Mental",
+    guide: [
+      { t: "1. Postura cómoda", b: "Espalda erguida sin rigidez, pies apoyados en el suelo, hombros sueltos y mandíbula floja." },
+      { t: "2. Tu ancla suave", b: "Siente el aire fresco entrando y saliendo por la nariz o el abdomen subiendo y bajando." },
+      { t: "3. Si te distraes", b: "¡Enhorabuena por darte cuenta! Sonríe por dentro, suelta el pensamiento y vuelve suave a la respiración." }
+    ],
+    cues: [
+      { at: 0.00, title: "🪷 Paso 1 · Aterrizar", text: "Apoya los pies, suelta los hombros y haz dos exhalaciones largas. No tienes que resolver nada durante estos minutos." },
+      { at: 0.18, title: "🌬️ Paso 2 · Ancla en la respiración", text: "Lleva una atención suave al aire entrando y saliendo. Sin forzar el ritmo: solo acompaña cada respiración." },
+      { at: 0.55, title: "☁️ Paso 3 · El músculo de volver", text: "Si la mente salta a tareas o pensamientos, obsérvalo con cariño como una nube que pasa y vuelve a sentir el aire." },
+      { at: 0.85, title: "✨ Paso 4 · Cierre con gratitud", text: "Suelta incluso el intento de meditar. Quédate sintiendo el cuerpo sereno y agradece haberte regalado esta pausa." }
+    ]
+  },
+  lynch: {
+    name: "Sin Esfuerzo · Mantra (David Lynch)",
+    short: "Sin Esfuerzo",
+    guide: [
+      { t: "1. Soltar el esfuerzo", b: "Cierra los ojos suavemente 20 segundos antes de empezar. No intentes «concentrarte» ni controlar la mente." },
+      { t: "2. Tu palabra-vehículo", b: "Deja sonar mentalmente con total ligereza una palabra neutra: «calma», «paz» o «so-hum»." },
+      { t: "3. Bucear hacia dentro", b: "Si vienen pensamientos es normal. Cuando notes que dejaste el sonido, vuelve a dejarlo flotar sin esfuerzo." }
+    ],
+    cues: [
+      { at: 0.00, title: "🌊 Paso 1 · Cerrar y soltar", text: "Cierra los ojos suavemente, relaja la frente y los hombros. Deja que la superficie ruidosa del día se quede arriba." },
+      { at: 0.16, title: "🐟 Paso 2 · Deja flotar tu mantra", text: "Empieza a repetir mentalmente y sin esfuerzo tu palabra suave («calma» o «so-hum»), como un susurro ligero." },
+      { at: 0.55, title: "✨ Paso 3 · Océano tranquilo", text: "No empujes los pensamientos ni luches contra ellos. Si te fuiste, simplemente deja volver tu mantra con total suavidad." },
+      { at: 0.85, title: "🌅 Paso 4 · Volver despacio", text: "Deja ir la palabra mental. Quédate respirando suave con los ojos cerrados unos segundos antes de abrirlos." }
+    ]
+  },
+  nsdr: {
+    name: "Escaneo Corporal / NSDR",
+    short: "Escaneo NSDR",
+    guide: [
+      { t: "1. Postura de descarga", b: "Sentada con la espalda apoyada o tumbada cómoda. Ideal para tardes cansadas antes de entrenar." },
+      { t: "2. Recorrido corporal", b: "Lleva la atención desde los pies hacia la cabeza, aflojando cada zona en cada exhalación." },
+      { t: "3. Sin exigencia", b: "Solo descansa el sistema nervioso. Aunque te quedes en duermevela suave, tu cerebro se recarga igual." }
+    ],
+    cues: [
+      { at: 0.00, title: "🌙 Paso 1 · Soltar el peso", text: "Siente el peso de tu cuerpo apoyado. Haz dos exhalaciones largas y deja caer los hombros y la mandíbula." },
+      { at: 0.22, title: "🦶 Paso 2 · Piernas y cadera", text: "Lleva la atención a los pies, pantorrillas y muslos. Al exhalar, siente cómo se aflojan por completo." },
+      { at: 0.55, title: "🫁 Paso 3 · Abdomen, pecho y cuello", text: "Suelta la barriga, el pecho, los brazos, el cuello y el entrecejo. Deja que la cara descanse." },
+      { at: 0.85, title: "🔋 Paso 4 · Despertar fresco", text: "Haz una inhalación profunda, mueve suavemente dedos de manos y pies, y vuelve con la mente más despejada." }
+    ]
+  }
+};
+
+let medSelectedMin = 3;
+let medUserPickedMin = false;
+let medStyleKey = "rinchen";
+let medVoiceOn = false;
+let medRunning = false;
+let medPaused = false;
+let medTotalSec = 180;
+let medRemSec = 180;
+let medEndMs = 0;
+let medInterval = null;
+let medLastCueIdx = -1;
+let medBreathPhase = "";
+
+function playTibetanBowl(doubleHit) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const hits = doubleHit ? [0, 0.85] : [0];
+    hits.forEach((delay) => {
+      [220, 440, 659.25].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const amp = i === 0 ? 0.16 : (i === 1 ? 0.07 : 0.03);
+        const t0 = ctx.currentTime + delay;
+        gain.gain.setValueAtTime(0.0005, t0);
+        gain.gain.exponentialRampToValueAtTime(amp, t0 + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0004, t0 + 2.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 2.45);
+      });
+    });
+  } catch {}
+}
+
+function speakGentleCue(text) {
+  if (!medVoiceOn || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "es-ES";
+    u.rate = 0.88;
+    u.pitch = 0.98;
+    u.volume = 0.85;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function getMeditationSessions() {
+  const extras = (appData && appData.extras) || [];
+  return extras
+    .filter((it) => it.category === "Meditación" && it.value && it.value !== "—")
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+
+function computeMedLevel(count) {
+  let cur = MED_LEVELS[0];
+  for (const lv of MED_LEVELS) {
+    if (count >= lv.unlockAt) cur = lv;
+  }
+  return cur;
+}
+
+function renderMeditate() {
+  const sessions = getMeditationSessions();
+  const count = sessions.length;
+  const totalMin = sessions.reduce((acc, s) => {
+    const m = String(s.value || "").match(/(\d+)/);
+    return acc + (m ? Number(m[1]) : 3);
+  }, 0);
+  const doneToday = sessions.some((s) => s.date === todayKey());
+  const curLv = computeMedLevel(count);
+
+  // Update top shortcut button
+  const topBtn = document.getElementById("btn-top-meditate");
+  if (topBtn) {
+    topBtn.textContent = doneToday ? "🧘 Meditar ✓" : "🧘 Meditar";
+    topBtn.style.background = doneToday ? "var(--ok-pale)" : "";
+    topBtn.style.color = doneToday ? "var(--ok)" : "";
+  }
+
+  if (!medUserPickedMin && !medRunning && !medPaused) {
+    medSelectedMin = curLv.min;
+    medTotalSec = medSelectedMin * 60;
+    medRemSec = medTotalSec;
+  }
+
+  document.getElementById("med-stats-txt").textContent =
+    count + " " + (count === 1 ? "sesión" : "sesiones") + " · " + totalMin + " min de calma";
+  document.getElementById("med-stage-badge").textContent =
+    "Nivel " + curLv.level + " · " + medSelectedMin + " min" + (doneToday ? " · ✓ Hoy" : "");
+
+  if (!medRunning && !medPaused) {
+    document.getElementById("med-clock").textContent = fmtClock(medSelectedMin * 60);
+  }
+
+  // Ladder
+  const nextLv = MED_LEVELS.find((l) => l.level === curLv.level + 1);
+  const pctToNext = nextLv
+    ? Math.min(100, Math.round(((count - curLv.unlockAt) / Math.max(1, curLv.nextAt - curLv.unlockAt)) * 100))
+    : 100;
+  document.getElementById("med-next-goal").textContent = "Nivel " + curLv.level + " · " + curLv.min + " min";
+  document.getElementById("med-ladder-sub").textContent = nextLv
+    ? "Llevas " + count + " de " + curLv.nextAt + " sesiones para pasar cómodamente a " + nextLv.min + " min (puedes elegir cualquier duración hoy)."
+    : "¡Has alcanzado el nivel máximo (20 min)! Disfruta tu práctica diaria a tu ritmo.";
+  document.getElementById("med-prog-fill").style.width = pctToNext + "%";
+
+  const ladEl = document.getElementById("med-ladder");
+  ladEl.innerHTML = "";
+  MED_LEVELS.forEach((lv) => {
+    const isDone = count >= lv.nextAt;
+    const isSelected = medSelectedMin === lv.min;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "med-step" + (isSelected ? " active" : isDone ? " done" : "");
+    btn.innerHTML =
+      '<div class="ms-n">Nivel ' + lv.level + '</div>' +
+      '<div class="ms-m">' + lv.min + ' min</div>' +
+      '<div class="ms-s">' + (isDone ? "✓ Logrado" : lv.level === curLv.level ? "● Tu nivel" : lv.tag) + '</div>';
+    btn.onclick = () => {
+      if (medRunning) return;
+      medUserPickedMin = true;
+      medSelectedMin = lv.min;
+      medTotalSec = lv.min * 60;
+      medRemSec = medTotalSec;
+      medPaused = false;
+      renderMeditate();
+    };
+    ladEl.appendChild(btn);
+  });
+
+  // Style guide cards
+  const stObj = MED_STYLES[medStyleKey] || MED_STYLES.rinchen;
+  document.getElementById("med-guide-grid").innerHTML = stObj.guide.map((g) =>
+    '<div class="med-guide-box"><strong>' + esc(g.t) + '</strong>' + esc(g.b) + '</div>'
+  ).join("");
+
+  if (!medRunning && !medPaused) {
+    document.getElementById("med-cue-title").textContent = "🪷 " + stObj.name;
+    document.getElementById("med-cue-body").textContent = stObj.cues[0].text;
+  }
+
+  // History table
+  const tb = document.getElementById("med-history-tbody");
+  if (!sessions.length) {
+    tb.innerHTML = '<tr><td colspan="2" style="color:var(--muted);text-align:center;padding:14px;">Tu primera sesión de 3 minutos aparecerá aquí y en tu Excel de Google Drive.</td></tr>';
+  } else {
+    tb.innerHTML = sessions.slice(0, 14).map((s) =>
+      '<tr><td><b>' + esc(s.date) + '</b></td><td>' + esc(s.value) + '</td></tr>'
+    ).join("");
+  }
+}
+
+function tickMeditation() {
+  const rem = (medEndMs - Date.now()) / 1000;
+  if (rem <= 0) {
+    finishMeditation();
+    return;
+  }
+  medRemSec = rem;
+  document.getElementById("med-clock").textContent = fmtClock(rem);
+
+  // Breathing orb pacing (4s inhale + 6s exhale = 10s calm parasympathetic cycle)
+  const elapsed = medTotalSec - rem;
+  const cyclePos = elapsed % 10;
+  const orb = document.getElementById("med-orb");
+  const nextPhase = cyclePos < 4 ? "inhale" : "exhale";
+  if (nextPhase !== medBreathPhase) {
+    medBreathPhase = nextPhase;
+    orb.classList.toggle("inhale", nextPhase === "inhale");
+    orb.classList.toggle("exhale", nextPhase === "exhale");
+    document.getElementById("med-breath-cue").textContent = nextPhase === "inhale" ? "INHALA SUAVE" : "EXHALA LENTO";
+  }
+
+  // Evolving guided prompts based on % progress
+  const frac = Math.max(0, Math.min(1, elapsed / medTotalSec));
+  const stObj = MED_STYLES[medStyleKey] || MED_STYLES.rinchen;
+  let cueIdx = 0;
+  for (let i = 0; i < stObj.cues.length; i++) {
+    if (frac >= stObj.cues[i].at) cueIdx = i;
+  }
+  if (cueIdx !== medLastCueIdx) {
+    medLastCueIdx = cueIdx;
+    const cue = stObj.cues[cueIdx];
+    document.getElementById("med-cue-title").textContent = cue.title;
+    document.getElementById("med-cue-body").textContent = cue.text;
+    speakGentleCue(cue.text);
+  }
+}
+
+function startMeditation() {
+  if (!medPaused) {
+    medTotalSec = medSelectedMin * 60;
+    medRemSec = medTotalSec;
+    medLastCueIdx = -1;
+    playTibetanBowl(false);
+  }
+  medRunning = true;
+  medPaused = false;
+  medBreathPhase = "";
+  medEndMs = Date.now() + medRemSec * 1000;
+
+  document.getElementById("med-btn-start").classList.add("hidden");
+  document.getElementById("med-btn-pause").classList.remove("hidden");
+  document.getElementById("med-btn-reset").classList.remove("hidden");
+  clearInterval(medInterval);
+  tickMeditation();
+  medInterval = setInterval(tickMeditation, 250);
+}
+
+function pauseMeditation() {
+  if (!medRunning) return;
+  medRunning = false;
+  medPaused = true;
+  clearInterval(medInterval);
+  medInterval = null;
+  document.getElementById("med-orb").classList.remove("inhale", "exhale");
+  document.getElementById("med-breath-cue").textContent = "EN PAUSA";
+  document.getElementById("med-btn-start").textContent = "▶ Continuar";
+  document.getElementById("med-btn-start").classList.remove("hidden");
+  document.getElementById("med-btn-pause").classList.add("hidden");
+}
+
+function resetMeditation() {
+  medRunning = false;
+  medPaused = false;
+  clearInterval(medInterval);
+  medInterval = null;
+  medLastCueIdx = -1;
+  medBreathPhase = "";
+  medTotalSec = medSelectedMin * 60;
+  medRemSec = medTotalSec;
+  if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
+  document.getElementById("med-orb").classList.remove("inhale", "exhale");
+  document.getElementById("med-breath-cue").textContent = "LISTA";
+  document.getElementById("med-clock").textContent = fmtClock(medTotalSec);
+  document.getElementById("med-btn-start").textContent = "▶ Empezar sesión";
+  document.getElementById("med-btn-start").classList.remove("hidden");
+  document.getElementById("med-btn-pause").classList.add("hidden");
+  document.getElementById("med-btn-reset").classList.add("hidden");
+  renderMeditate();
+}
+
+async function logMeditationSession(minutes, styleKey) {
+  const stObj = MED_STYLES[styleKey] || MED_STYLES.rinchen;
+  const val = minutes + " min · " + stObj.short;
+  setSync("saving", "Guardando meditación en Drive...");
+  try {
+    appData = await apiPost({
+      action: "saveExtra",
+      date: todayKey(),
+      category: "Meditación",
+      detail: "Sesión",
+      value: val
+    });
+    medUserPickedMin = false;
+    setSync("", "Sincronizado con Drive");
+    showToast("🧘 ¡Sesión de " + minutes + " min guardada en tu Drive!");
+    renderAll();
+  } catch (err) {
+    setSync("error", err.message);
+  }
+}
+
+function finishMeditation() {
+  medRunning = false;
+  medPaused = false;
+  clearInterval(medInterval);
+  medInterval = null;
+  document.getElementById("med-orb").classList.remove("inhale", "exhale");
+  document.getElementById("med-clock").textContent = "00:00";
+  document.getElementById("med-breath-cue").textContent = "COMPLETADA ✨";
+  document.getElementById("med-cue-title").textContent = "✨ ¡Sesión completada!";
+  document.getElementById("med-cue-body").textContent = "Tómate 20–30 segundos respirando suave antes de levantarte. Ya lo he guardado en tu Excel de Google Drive.";
+  document.getElementById("med-btn-start").textContent = "▶ Repetir sesión";
+  document.getElementById("med-btn-start").classList.remove("hidden");
+  document.getElementById("med-btn-pause").classList.add("hidden");
+  document.getElementById("med-btn-reset").classList.remove("hidden");
+  playTibetanBowl(true);
+  if (navigator.vibrate) { try { navigator.vibrate([150, 120, 150]); } catch {} }
+  speakGentleCue("Sesión completada. Tómate unos segundos respirando suave antes de abrir los ojos.");
+  logMeditationSession(medSelectedMin, medStyleKey);
+}
+
+document.getElementById("btn-top-meditate").onclick = () => switchTab("meditate");
+document.getElementById("med-btn-start").onclick = startMeditation;
+document.getElementById("med-btn-pause").onclick = pauseMeditation;
+document.getElementById("med-btn-reset").onclick = resetMeditation;
+document.getElementById("med-btn-voice").onclick = () => {
+  medVoiceOn = !medVoiceOn;
+  const b = document.getElementById("med-btn-voice");
+  b.textContent = medVoiceOn ? "🔊 Voz guía activa" : "🔇 Solo campana";
+  b.classList.toggle("active", medVoiceOn);
+  showToast(medVoiceOn ? "🔊 Indicaciones habladas activadas" : "🔇 Solo campana tibetana");
+};
+document.getElementById("med-btn-log-manual").onclick = () => {
+  logMeditationSession(medSelectedMin, medStyleKey);
+};
+document.querySelectorAll(".med-style-btn").forEach((b) => {
+  b.onclick = () => {
+    medStyleKey = b.dataset.mstyle;
+    document.querySelectorAll(".med-style-btn").forEach((x) => x.classList.toggle("active", x === b));
+    medLastCueIdx = -1;
+    renderMeditate();
+  };
+});
 
 // Service Worker
 if ("serviceWorker" in navigator) {
