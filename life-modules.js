@@ -1561,7 +1561,7 @@
     if (casaWa) casaWa.onclick = copyCasaWhatsApp;
 
     // Zona de Pausa (SOS Calma · Surfear el Impulso)
-    ["btn-top-pause", "sb-pause"].forEach((id) => {
+    ["btn-top-pause", "sb-pause", "btn-brief-pause", "fab-pause"].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.onclick = openPauseModal;
     });
@@ -1758,12 +1758,17 @@
     stopPauseBreath();
     const m = document.getElementById("pause-modal");
     if (m) m.classList.remove("hidden");
+    const fab = document.getElementById("fab-pause");
+    if (fab) fab.classList.add("hidden");
   }
 
   function closePauseModal() {
     stopPauseBreath();
     const m = document.getElementById("pause-modal");
     if (m) m.classList.add("hidden");
+    const fab = document.getElementById("fab-pause");
+    const appV = document.getElementById("app-view");
+    if (fab && appV && !appV.classList.contains("hidden")) fab.classList.remove("hidden");
   }
 
   async function savePauseEntry() {

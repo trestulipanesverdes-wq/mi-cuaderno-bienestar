@@ -214,6 +214,8 @@ function showSetup(errMsg) {
   document.getElementById("setup-view").classList.remove("hidden");
   document.getElementById("app-view").classList.add("hidden");
   document.getElementById("bottom-nav").classList.add("hidden");
+  const fab = document.getElementById("fab-pause");
+  if (fab) fab.classList.add("hidden");
   const cfg = getConfig();
   if (cfg.url && !document.getElementById("cfg-url").value) {
     document.getElementById("cfg-url").value = cfg.url;
@@ -231,6 +233,8 @@ function showApp() {
   document.getElementById("setup-view").classList.add("hidden");
   document.getElementById("app-view").classList.remove("hidden");
   document.getElementById("bottom-nav").classList.remove("hidden");
+  const fab = document.getElementById("fab-pause");
+  if (fab) fab.classList.remove("hidden");
 }
 
 function switchTab(tabName) {

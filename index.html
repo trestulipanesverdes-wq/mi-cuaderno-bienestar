@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-v2-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-v2-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=15" />
+  <link rel="stylesheet" href="./styles.css?v=17" />
 </head>
 <body>
 
@@ -66,7 +66,7 @@
         <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
       </div>
       <div class="sb-group">
-        <button class="sb-btn" id="sb-pause" title="Zona de Pausa · Calma antes de actuar">🫧</button>
+        <button class="sb-btn" id="sb-pause" title="Zona de Pausa · Calma antes de actuar"><svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="1.95"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg></button>
         <button class="sb-btn" id="sb-night" title="Modo noche / día">🌙</button>
         <button class="sb-btn" id="sb-library" title="Guías y PDFs de Drive">📁</button>
         <a id="sb-sheet-link" class="sb-btn hidden" href="#" target="_blank" rel="noopener" title="Abrir mi Excel en Drive">📄</a>
@@ -81,7 +81,10 @@
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
           <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
-          <button class="btn-pill-soft btn-pause-pill" id="btn-top-pause">🫧 Pausa</button>
+          <button class="btn-pill-soft btn-pause-pill" id="btn-top-pause" aria-label="Abrir Zona de Pausa">
+            <svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="2"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg>
+            <span>PAUSA · 90s</span>
+          </button>
           <button class="btn-pill-soft" id="btn-top-vida">🧭 Vida</button>
           <button class="btn-pill-soft" id="btn-top-meditate">🧘 Meditar</button>
           <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
@@ -105,6 +108,10 @@
             <div class="brief-italic" id="brief-italic">Constancia al 90%.</div>
             <p class="brief-sub" id="brief-sub">Conectando con tu hoja de cálculo para preparar tu resumen de hoy...</p>
             <div class="brief-actions">
+              <button type="button" class="btn-brief-pause-lg" id="btn-brief-pause">
+                <svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="2"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg>
+                <span>Zona de PAUSA · 90s</span>
+              </button>
               <button class="btn-pill-dark" id="btn-next-workout">Empezar siguiente entreno →</button>
               <button class="btn-pill-soft" id="btn-quick-diary">💛 Anotar cómo me siento</button>
             </div>
@@ -970,6 +977,12 @@
     </main>
   </div>
 
+  <!-- Persistent Quick-Access PAUSA Floating Button -->
+  <button type="button" id="fab-pause" class="fab-pause hidden" aria-label="Abrir Zona de Pausa 90 segundos">
+    <svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="2"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg>
+    <span>PAUSA · 90s</span>
+  </button>
+
   <!-- Mobile Bottom Floating Dock -->
   <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Menú móvil">
     <button class="bnav-btn active" data-tab="overview"><span class="ico">✨</span><span>Resumen</span></button>
@@ -1135,7 +1148,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=15"></script>
-  <script src="./life-modules.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
+  <script src="./life-modules.js?v=17"></script>
 </body>
 </html>
