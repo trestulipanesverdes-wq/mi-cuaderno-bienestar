@@ -772,10 +772,13 @@
         hist.innerHTML = entries.slice(0, 8).map((e) => {
           const core = EMO_CORES.find((c) => c.id === e.core) || EMO_CORES[0];
           const bodyTxt = (e.body && e.body.length) ? e.body.join(", ") : "";
+          const rawTime = String(e.time || "");
+          const cleanTime = rawTime.includes("1899") ? "" : rawTime;
+          const emoLbl = e.mid ? (e.mid + " → " + e.sub) : e.sub;
           return '<div class="emo-hist-card" style="border-left:4px solid ' + core.color + ';">' +
             '<div class="eh-top">' +
-              '<span class="eh-badge" style="background:' + core.soft + ';">' + ico(core.icon, 13) + ' ' + esc(e.sub) + ' · ' + esc(e.intensity) + '/10</span>' +
-              '<span class="eh-date">' + esc(e.date + (e.time ? " · " + e.time : "")) + '</span>' +
+              '<span class="eh-badge" style="background:' + core.soft + ';">' + ico(core.icon, 13) + ' ' + esc(emoLbl) + ' · ' + esc(e.intensity) + '/10</span>' +
+              '<span class="eh-date">' + esc(e.date + (cleanTime ? " · " + cleanTime : "")) + '</span>' +
             '</div>' +
             (bodyTxt || e.sensation
               ? '<div class="eh-body">' + ico('wave', 13) + ' Cuerpo: <strong>' + esc(bodyTxt || "—") + '</strong>' + (e.sensation ? " · " + esc(e.sensation) : "") + '</div>'
@@ -794,7 +797,7 @@
     const mirror = document.getElementById("emo-mirror-weekly").checked;
 
     const now = new Date();
-    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + " h";
     const payloadObj = {
       core: activeCore.id,
       coreName: activeCore.name,
@@ -821,12 +824,16 @@
       });
 
       if (mirror) {
-        const parts = [activeCore.name + " (" + emoSubWord + ", " + emoIntensity + "/10)"];
+        const parts = [activeCore.name + " → " + emoMidWord + " → " + emoSubWord + " (" + emoIntensity + "/10)"];
         if (emoBodySelected.length) parts.push("en " + emoBodySelected.join(", "));
+        if (sensation) parts.push("[" + sensation + "]");
         if (why) parts.push("— " + why);
+        const wkEl = document.getElementById("diary-week");
+        const wkRaw = (wkEl && Number(wkEl.value)) || (B().getNextWeek ? Number(B().getNextWeek()) : 0);
+        const wkNum = (wkRaw >= 1 && wkRaw <= 12) ? wkRaw : 2;
         updated = await B().apiPost({
           action: "saveDiary",
-          week: B().getNextWeek ? B().getNextWeek() : 1,
+          weekNum: wkNum,
           mood: emoSubWord,
           text: parts.join(" ")
         });
