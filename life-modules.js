@@ -9,6 +9,7 @@
 
 (function () {
   "use strict";
+  function ico(name, size) { return window.celIcon ? window.celIcon(name, size || 16) : ""; }
 
   const B = () => window.BienestarApp || {};
   const esc = (s) => (B().esc ? B().esc(s) : String(s == null ? "" : s));
@@ -73,21 +74,21 @@
 
     const illum = Math.round(((1 - Math.cos(phase * 2 * Math.PI)) / 2) * 100);
     let name = "Luna nueva";
-    let emoji = "🌑";
-    if (phase < 0.03 || phase >= 0.97) { name = "Luna nueva"; emoji = "🌑"; }
-    else if (phase < 0.22) { name = "Creciente iluminante"; emoji = "🌒"; }
-    else if (phase < 0.28) { name = "Cuarto creciente"; emoji = "🌓"; }
-    else if (phase < 0.47) { name = "Gibosa creciente"; emoji = "🌔"; }
-    else if (phase < 0.53) { name = "Luna llena"; emoji = "🌕"; }
-    else if (phase < 0.72) { name = "Gibosa menguante"; emoji = "🌖"; }
-    else if (phase < 0.78) { name = "Cuarto menguante"; emoji = "🌗"; }
-    else { name = "Menguante"; emoji = "🌘"; }
+    let icon = "noche";
+    if (phase < 0.03 || phase >= 0.97) { name = "Luna nueva"; icon = "noche"; }
+    else if (phase < 0.22) { name = "Creciente iluminante"; icon = "noche"; }
+    else if (phase < 0.28) { name = "Cuarto creciente"; icon = "noche"; }
+    else if (phase < 0.47) { name = "Gibosa creciente"; icon = "moon_full"; }
+    else if (phase < 0.53) { name = "Luna llena"; icon = "moon_full"; }
+    else if (phase < 0.72) { name = "Gibosa menguante"; icon = "moon_full"; }
+    else if (phase < 0.78) { name = "Cuarto menguante"; icon = "noche"; }
+    else { name = "Menguante"; icon = "noche"; }
 
     let distToFull = 0.5 - phase;
     if (distToFull < -0.02) distToFull += 1;
     const daysToFull = Math.max(0, Math.round(distToFull * synodic));
 
-    return { phase, illum, name, emoji, daysToFull };
+    return { phase, illum, name, icon, daysToFull };
   }
 
   const ASTRO_DAYS = [
@@ -212,7 +213,7 @@
     if (habits > 0) tags.push(habits + " hábitos");
     if (water > 0) tags.push(water.toFixed(2).replace(/\.00$/, "").replace(".", ",") + " L agua");
     if (sleep > 0) tags.push(String(sleep).replace(".", ",") + " h sueño");
-    if (med) tags.push("🧘 meditación");
+    if (med) tags.push("meditación");
 
     return { pct, tags };
   }
@@ -221,7 +222,7 @@
     const moon = getMoonInfo(new Date());
     const briefDate = document.getElementById("brief-date");
     if (briefDate && B().formattedSpanishDate) {
-      briefDate.textContent = B().formattedSpanishDate() + " · " + moon.emoji + " " + moon.name.toUpperCase() + " (" + moon.illum + "%)";
+      briefDate.innerHTML = esc(B().formattedSpanishDate()) + " · " + ico(moon.icon, 13) + " " + esc(moon.name.toUpperCase()) + " (" + moon.illum + "%)";
     }
 
     const moonLine = document.getElementById("astro-moon-line");
@@ -229,7 +230,7 @@
       const fullTxt = moon.daysToFull === 0
         ? "¡Hoy es Luna llena!"
         : "Luna llena en " + moon.daysToFull + (moon.daysToFull === 1 ? " día" : " días");
-      moonLine.textContent = moon.emoji + " " + moon.name + " · " + moon.illum + "% iluminada · " + fullTxt;
+      moonLine.innerHTML = ico(moon.icon, 15) + " " + esc(moon.name) + " · " + moon.illum + "% iluminada · " + esc(fullTxt);
     }
 
     const strip = document.getElementById("astro-strip");
@@ -272,7 +273,7 @@
 
     const avgWeek = passedDays ? Math.round(weekSum / passedDays) : 0;
     const badge = document.getElementById("astro-week-pct");
-    if (badge) badge.textContent = avgWeek > 0 ? "✨ " + avgWeek + "% luz semanal" : "Semana lista";
+    if (badge) badge.innerHTML = avgWeek > 0 ? ico("spark", 13) + " " + avgWeek + "% luz semanal" : "Semana lista";
 
     const detEl = document.getElementById("astro-detail");
     if (detEl) {
@@ -365,7 +366,7 @@
         });
         sleepDirty = false;
         B().setSync("", "Sincronizado con Drive");
-        B().showToast("🌙 Sueño guardado (" + String(todaySleep).replace(".", ",") + " h)");
+        B().showToast("Sueño guardado (" + String(todaySleep).replace(".", ",") + " h)");
         B().setAppData(updated);
       } catch (err) {
         sleepDirty = false;
@@ -379,7 +380,7 @@
   // =========================================================================
   const EMO_CORES = [
     {
-      id: "feliz", name: "Feliz", emoji: "☀️", color: "#D99B00", midColor: "#EFC04A", soft: "#F8DF9B", ink2: "#1F1A0A",
+      id: "feliz", name: "Feliz", icon: "sun", color: "#D99B00", midColor: "#EFC04A", soft: "#F8DF9B", ink2: "#1F1A0A",
       subs: [
         { n: "Juguetona", o: ["Emocionada", "Pícara"] },
         { n: "Contenta", o: ["Libre", "Alegre"] },
@@ -393,7 +394,7 @@
       ]
     },
     {
-      id: "sorpresa", name: "Sorpresa", emoji: "✨", color: "#0E94A8", midColor: "#4CC2D4", soft: "#B4E8F0", ink2: "#0B2429",
+      id: "sorpresa", name: "Sorpresa", icon: "spark", color: "#0E94A8", midColor: "#4CC2D4", soft: "#B4E8F0", ink2: "#0B2429",
       subs: [
         { n: "Sobresaltada", o: ["Impactada", "Desconcertada"] },
         { n: "Confundida", o: ["Desilusionada", "Perpleja"] },
@@ -402,7 +403,7 @@
       ]
     },
     {
-      id: "malestar", name: "Malestar", emoji: "🌫️", color: "#52657A", midColor: "#879CB0", soft: "#CBD6E2", ink2: "#141D26",
+      id: "malestar", name: "Malestar", icon: "mist", color: "#52657A", midColor: "#879CB0", soft: "#CBD6E2", ink2: "#141D26",
       subs: [
         { n: "Aburrida", o: ["Indiferente", "Apática"] },
         { n: "Ocupada", o: ["Presionada", "Apresurada"] },
@@ -411,7 +412,7 @@
       ]
     },
     {
-      id: "miedo", name: "Miedo", emoji: "🌊", color: "#7048C6", midColor: "#A080E6", soft: "#D8CAFA", ink2: "#1B1233",
+      id: "miedo", name: "Miedo", icon: "wave", color: "#7048C6", midColor: "#A080E6", soft: "#D8CAFA", ink2: "#1B1233",
       subs: [
         { n: "Asustada", o: ["Indefensa", "Aterrada"] },
         { n: "Ansiosa", o: ["Agobiada", "Preocupada"] },
@@ -422,7 +423,7 @@
       ]
     },
     {
-      id: "ira", name: "Ira", emoji: "🔥", color: "#C9434F", midColor: "#E57A84", soft: "#F7C2C7", ink2: "#2C0E12",
+      id: "ira", name: "Ira", icon: "flame", color: "#C9434F", midColor: "#E57A84", soft: "#F7C2C7", ink2: "#2C0E12",
       subs: [
         { n: "Defraudada", o: ["Traicionada", "Resentida"] },
         { n: "Humillada", o: ["Irrespetada", "Ridiculizada"] },
@@ -435,7 +436,7 @@
       ]
     },
     {
-      id: "asco", name: "Asco", emoji: "🌿", color: "#3D8B62", midColor: "#73BA94", soft: "#BEE3CF", ink2: "#0D2418",
+      id: "asco", name: "Asco", icon: "leaf", color: "#3D8B62", midColor: "#73BA94", soft: "#BEE3CF", ink2: "#0D2418",
       subs: [
         { n: "Desaprobada", o: ["Juzgada", "Avergonzada"] },
         { n: "Decepcionada", o: ["Espantada", "Chocada"] },
@@ -444,7 +445,7 @@
       ]
     },
     {
-      id: "tristeza", name: "Tristeza", emoji: "💧", color: "#2F66C7", midColor: "#6998E8", soft: "#BED6FA", ink2: "#0D1C36",
+      id: "tristeza", name: "Tristeza", icon: "drop", color: "#2F66C7", midColor: "#6998E8", soft: "#BED6FA", ink2: "#0D1C36",
       subs: [
         { n: "Sola", o: ["Aislada", "Abandonada"] },
         { n: "Vulnerable", o: ["Frágil", "Sin apoyo"] },
@@ -541,7 +542,7 @@
 
       if (isZoom) {
         svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r1 + '" fill="' + fam.color + '" stroke="#FFFDF9" stroke-width="2" class="ew-slice" data-lvl="1" data-core="' + fam.id + '"/>';
-        svg += '<text x="' + cx + '" y="' + (cy - 102) + '" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" pointer-events="none">' + fam.emoji + ' ' + esc(fam.name) + '</text>';
+        svg += '<text x="' + cx + '" y="' + (cy - 102) + '" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" pointer-events="none">' + esc(fam.name) + '</text>';
       } else {
         svg += '<path class="ew-slice ew-core" data-lvl="1" data-core="' + fam.id + '" d="' + donutSlicePath(cx, cy, r0, r1, fa0 + 0.5, fa1 - 0.5) + '" fill="' + fam.color + '" stroke="#FFFDF9" stroke-width="2"/>';
         svg += emoRadialText(cx, cy, (r0 + r1) / 2, fMid, fam.name, "#FFFFFF", f1, true);
@@ -577,10 +578,10 @@
     svg += '<g id="emo-center-toggle" style="cursor:pointer;">';
     svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r0 - 2) + '" fill="#FFFDF9" stroke="' + activeCore.color + '" stroke-width="4"/>';
     if (isZoom) {
-      svg += '<text x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle" font-size="22">' + activeCore.emoji + '</text>';
+      svg += '<g transform="translate(' + (cx - 12) + ',' + (cy - 26) + ')" fill="none" stroke="' + activeCore.color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ((window.CEL_ICONS && window.CEL_ICONS[activeCore.icon]) || '') + '</g>';
       svg += '<text x="' + cx + '" y="' + (cy + 18) + '" text-anchor="middle" fill="#231D1A" font-size="13" font-weight="700">← Las 7</text>';
     } else {
-      svg += '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="25">' + activeCore.emoji + '</text>';
+      svg += '<g transform="translate(' + (cx - 12) + ',' + (cy - 26) + ')" fill="none" stroke="' + activeCore.color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ((window.CEL_ICONS && window.CEL_ICONS[activeCore.icon]) || '') + '</g>';
       svg += '<text x="' + cx + '" y="' + (cy + 20) + '" text-anchor="middle" fill="#5E524B" font-size="12" font-weight="700">Acercar</text>';
     }
     svg += '</g></svg>';
@@ -607,7 +608,7 @@
 
     // Update badge & side chips (3-level selector + zoom toggle)
     const badge = document.getElementById("emo-picked-badge");
-    if (badge) badge.textContent = activeCore.emoji + " " + activeCore.name + " → " + emoMidWord + " → " + emoSubWord;
+    if (badge) badge.innerHTML = ico(activeCore.icon, 14) + " " + esc(activeCore.name) + " → " + esc(emoMidWord) + " → " + esc(emoSubWord);
 
     const coreLbl = document.getElementById("emo-core-label");
     if (coreLbl) coreLbl.textContent = "Rueda de 3 niveles · " + activeCore.name + " (toca el centro para acercar):";
@@ -621,7 +622,7 @@
       zBtn.className = "emo-core-pill" + (emoZoomCoreId ? " active" : "");
       zBtn.style.setProperty("--ec", activeCore.color);
       zBtn.style.setProperty("--es", activeCore.soft);
-      zBtn.textContent = emoZoomCoreId ? "🌐 Ver las 7 familias" : "🔍 Acercar " + activeCore.name;
+      zBtn.innerHTML = emoZoomCoreId ? ico("globe", 14) + " Ver las 7 familias" : ico("search", 14) + " Acercar " + esc(activeCore.name);
       zBtn.onclick = () => { emoZoomCoreId = emoZoomCoreId ? null : emoCoreId; renderFeelingsWheel(); };
       chipsBox.appendChild(zBtn);
 
@@ -631,7 +632,7 @@
         cb.className = "emo-core-pill" + (c.id === emoCoreId ? " active" : "");
         cb.style.setProperty("--ec", c.color);
         cb.style.setProperty("--es", c.soft);
-        cb.textContent = c.emoji + " " + c.name;
+        cb.innerHTML = ico(c.icon, 14) + " " + esc(c.name);
         cb.onclick = () => {
           emoCoreId = c.id; emoMidIdx = 0; emoOutIdx = 0;
           if (emoZoomCoreId) emoZoomCoreId = c.id;
@@ -737,7 +738,7 @@
         const bodyCounts = {};
         let intSum = 0;
         recent28.forEach((e) => {
-          const k = (e.emoji || "💛") + " " + e.sub;
+          const k = e.sub;
           emoCounts[k] = (emoCounts[k] || 0) + 1;
           intSum += Number(e.intensity) || 5;
           (e.body || []).forEach((z) => {
@@ -773,11 +774,11 @@
           const bodyTxt = (e.body && e.body.length) ? e.body.join(", ") : "";
           return '<div class="emo-hist-card" style="border-left:4px solid ' + core.color + ';">' +
             '<div class="eh-top">' +
-              '<span class="eh-badge" style="background:' + core.soft + ';">' + esc((e.emoji || core.emoji) + " " + e.sub) + ' · ' + esc(e.intensity) + '/10</span>' +
+              '<span class="eh-badge" style="background:' + core.soft + ';">' + ico(core.icon, 13) + ' ' + esc(e.sub) + ' · ' + esc(e.intensity) + '/10</span>' +
               '<span class="eh-date">' + esc(e.date + (e.time ? " · " + e.time : "")) + '</span>' +
             '</div>' +
             (bodyTxt || e.sensation
-              ? '<div class="eh-body">🫧 Cuerpo: <strong>' + esc(bodyTxt || "—") + '</strong>' + (e.sensation ? " · " + esc(e.sensation) : "") + '</div>'
+              ? '<div class="eh-body">' + ico('wave', 13) + ' Cuerpo: <strong>' + esc(bodyTxt || "—") + '</strong>' + (e.sensation ? " · " + esc(e.sensation) : "") + '</div>'
               : "") +
             (e.why ? '<div class="eh-why">' + esc(e.why) + '</div>' : "") +
           '</div>';
@@ -797,7 +798,7 @@
     const payloadObj = {
       core: activeCore.id,
       coreName: activeCore.name,
-      emoji: activeCore.emoji,
+      emoji: activeCore.icon,
       mid: emoMidWord,
       sub: emoSubWord,
       intensity: emoIntensity,
@@ -826,7 +827,7 @@
         updated = await B().apiPost({
           action: "saveDiary",
           week: B().getNextWeek ? B().getNextWeek() : 1,
-          mood: activeCore.emoji + " " + emoSubWord,
+          mood: emoSubWord,
           text: parts.join(" ")
         });
       }
@@ -835,11 +836,11 @@
       document.getElementById("emo-why").value = "";
       emoBodySelected = [];
       B().setSync("", "Sincronizado con Drive");
-      B().showToast("💛 Registro emocional guardado en Drive");
+      B().showToast("Registro emocional guardado en Drive");
       B().setAppData(updated);
     } catch (err) {
       B().setSync("error", err.message);
-      B().showToast("⚠️ " + err.message);
+      B().showToast(err.message);
     } finally {
       btn.disabled = false;
     }
@@ -849,11 +850,11 @@
   // 4. WEEKLY PLANNER + SIN FECHA / BRAIN-DUMP INBOX (Tab Vida -> Plan)
   // =========================================================================
   const PLAN_TAGS = {
-    personal: { icon: "🌿", color: "#5B693F", label: "Personal" },
-    gym: { icon: "🏋️", color: "#372B5A", label: "Entreno" },
-    musica: { icon: "🎵", color: "#C86D4B", label: "Música" },
-    estudio: { icon: "📚", color: "#34699A", label: "Estudio" },
-    casa: { icon: "🏠", color: "#C89238", label: "Casa" }
+    personal: { icon: "leaf", color: "#5B693F", label: "Personal" },
+    gym: { icon: "gym", color: "#372B5A", label: "Entreno" },
+    musica: { icon: "music", color: "#C86D4B", label: "Música" },
+    estudio: { icon: "recipes", color: "#34699A", label: "Estudio" },
+    casa: { icon: "home", color: "#C89238", label: "Casa" }
   };
 
   let planState = { events: [], inbox: [] };
@@ -943,16 +944,16 @@
   // 5. WHEEL OF LIFE (10-AREA RADAR SVG) + WEEKLY REFLECTION
   // =========================================================================
   const WHEEL_AREAS = [
-    { key: "cuerpo", label: "Cuerpo", icon: "💪" },
-    { key: "mente", label: "Mente", icon: "🧘" },
-    { key: "estudio", label: "Estudio", icon: "📚" },
-    { key: "arte", label: "Música / Arte", icon: "🎹" },
-    { key: "trabajo", label: "Trabajo", icon: "💼" },
-    { key: "casa", label: "Casa", icon: "🏠" },
-    { key: "amor", label: "Pareja", icon: "❤️" },
-    { key: "familia", label: "Familia", icon: "🏡" },
-    { key: "ocio", label: "Ocio y calma", icon: "🌿" },
-    { key: "crecimiento", label: "Crecimiento", icon: "✨" }
+    { key: "cuerpo", label: "Cuerpo", icon: "gym" },
+    { key: "mente", label: "Mente", icon: "meditate" },
+    { key: "estudio", label: "Estudio", icon: "recipes" },
+    { key: "arte", label: "Música / Arte", icon: "music" },
+    { key: "trabajo", label: "Trabajo", icon: "briefcase" },
+    { key: "casa", label: "Casa", icon: "home" },
+    { key: "amor", label: "Pareja", icon: "diary" },
+    { key: "familia", label: "Familia", icon: "users" },
+    { key: "ocio", label: "Ocio y calma", icon: "leaf" },
+    { key: "crecimiento", label: "Crecimiento", icon: "spark" }
   ];
 
   let wheelMonth = todayKey().slice(0, 7);
@@ -1056,8 +1057,8 @@
     if (kpiBox) {
       kpiBox.innerHTML =
         '<div class="wkpi"><span>Equilibrio medio</span><strong>' + avg + ' / 10</strong></div>' +
-        '<div class="wkpi"><span>Tu pilar más fuerte</span><strong>' + best.a.icon + ' ' + esc(best.a.label) + ' (' + best.v + ')</strong></div>' +
-        '<div class="wkpi"><span>Área a mimar ahora</span><strong>' + low.a.icon + ' ' + esc(low.a.label) + ' (' + low.v + ')</strong></div>';
+        '<div class="wkpi"><span>Tu pilar más fuerte</span><strong>' + ico(best.a.icon, 14) + ' ' + esc(best.a.label) + ' (' + best.v + ')</strong></div>' +
+        '<div class="wkpi"><span>Área a mimar ahora</span><strong>' + ico(low.a.icon, 14) + ' ' + esc(low.a.label) + ' (' + low.v + ')</strong></div>';
     }
 
     renderWheelRadarSVG();
@@ -1068,7 +1069,7 @@
       const row = document.createElement("div");
       row.className = "ws-row";
       row.innerHTML =
-        '<div class="ws-lbl"><span>' + a.icon + ' ' + esc(a.label) + '</span><strong class="ws-val">' + v + '</strong></div>' +
+        '<div class="ws-lbl"><span>' + ico(a.icon, 14) + ' ' + esc(a.label) + '</span><strong class="ws-val">' + v + '</strong></div>' +
         '<input type="range" min="0" max="10" step="1" value="' + v + '" aria-label="' + esc(a.label) + '"/>';
       const inp = row.querySelector("input");
       const valEl = row.querySelector(".ws-val");
@@ -1085,8 +1086,8 @@
         if (kpiBox) {
           kpiBox.innerHTML =
             '<div class="wkpi"><span>Equilibrio medio</span><strong>' + avg2 + ' / 10</strong></div>' +
-            '<div class="wkpi"><span>Tu pilar más fuerte</span><strong>' + best2.a.icon + ' ' + esc(best2.a.label) + ' (' + best2.v + ')</strong></div>' +
-            '<div class="wkpi"><span>Área a mimar ahora</span><strong>' + low2.a.icon + ' ' + esc(low2.a.label) + ' (' + low2.v + ')</strong></div>';
+            '<div class="wkpi"><span>Tu pilar más fuerte</span><strong>' + ico(best2.a.icon, 14) + ' ' + esc(best2.a.label) + ' (' + best2.v + ')</strong></div>' +
+            '<div class="wkpi"><span>Área a mimar ahora</span><strong>' + ico(low2.a.icon, 14) + ' ' + esc(low2.a.label) + ' (' + low2.v + ')</strong></div>';
         }
       };
       slBox.appendChild(row);
@@ -1107,7 +1108,7 @@
       });
       wheelDirty = false;
       B().setSync("", "Sincronizado con Drive");
-      B().showToast("🕸️ Rueda de la Vida (" + wheelMonth + ") guardada en Drive");
+      B().showToast("Rueda de la Vida (" + wheelMonth + ") guardada en Drive");
       B().setAppData(updated);
     } catch (err) {
       B().setSync("error", err.message);
@@ -1155,7 +1156,7 @@
         value: JSON.stringify({ keep, adjust })
       });
       B().setSync("", "Sincronizado con Drive");
-      B().showToast("✨ Revisión semanal guardada en Drive");
+      B().showToast("Revisión semanal guardada en Drive");
       B().setAppData(updated);
     } catch (err) {
       B().setSync("error", err.message);
@@ -1308,13 +1309,13 @@
         row.querySelector(".cal-del").onclick = () => {
           casaItems = casaItems.filter((x) => x.id !== it.id);
           renderCasa();
-          scheduleSaveCasa("🗑️ Eliminado de Casa");
+          scheduleSaveCasa("Eliminado de Casa");
         };
         box.appendChild(row);
       });
     }
 
-    renderCasaRows("casa-list-first", firstEntries, "Nada urgente de casa ahora mismo ✨");
+    renderCasaRows("casa-list-first", firstEntries, "Nada urgente de casa ahora mismo");
     renderCasaRows("casa-list-later", laterEntries, "Sin tareas secundarias en cola.");
 
     const doneCnt = document.getElementById("casa-done-cnt");
@@ -1363,26 +1364,26 @@
     const first = pending.filter((p) => p.prio + p.effU >= 5 || p.effU === 3);
     const later = pending.filter((p) => !(p.prio + p.effU >= 5 || p.effU === 3));
 
-    const lines = ["🏠 *Pendientes de Casa*"];
+    const lines = ["*Pendientes de Casa*"];
     if (first.length) {
-      lines.push("", "🔥 *Primero:*");
+      lines.push("", "*Primero:*");
       first.forEach((p, i) => {
         const extra = [p.item.budget > 0 ? p.item.budget + " €" : "", p.item.due ? "antes del " + p.item.due : ""].filter(Boolean).join(" · ");
         lines.push((i + 1) + ". " + p.item.title + (extra ? " (" + extra + ")" : ""));
       });
     }
     if (later.length) {
-      lines.push("", "🌿 *Cuando haya hueco:*");
+      lines.push("", "*Cuando haya hueco:*");
       later.forEach((p) => {
         const extra = p.item.budget > 0 ? " (" + p.item.budget + " €)" : "";
         lines.push("• " + p.item.title + extra);
       });
     }
-    if (totalBudget > 0) lines.push("", "💶 Presupuesto previsto: *" + totalBudget + " €*");
+    if (totalBudget > 0) lines.push("", "Presupuesto previsto: *" + totalBudget + " €*");
 
     const txt = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => B().showToast("📋 Lista de Casa copiada para WhatsApp"));
+      navigator.clipboard.writeText(txt).then(() => B().showToast("Lista de Casa copiada para WhatsApp"));
     } else {
       window.prompt("Copia tu lista de Casa:", txt);
     }
@@ -1422,7 +1423,7 @@
         planState.inbox.unshift({ id: "in_" + Date.now(), text: txt, done: false });
         inp.value = "";
         renderPlan();
-        scheduleSavePlan("✨ Soltado en tu bandeja «Sin fecha»");
+        scheduleSavePlan("Soltado en tu bandeja «Sin fecha»");
       };
     }
     const openInboxBtn = document.getElementById("btn-open-inbox");
@@ -1493,7 +1494,7 @@
         document.getElementById("plan-title-in").value = "";
         document.getElementById("plan-time-in").value = "";
         renderPlan();
-        scheduleSavePlan("📅 Añadido a tu semana");
+        scheduleSavePlan("Añadido a tu semana");
       };
     }
 
@@ -1507,7 +1508,7 @@
         planState.inbox.unshift({ id: "in_" + Date.now(), text: txt, done: false });
         inp.value = "";
         renderPlan();
-        scheduleSavePlan("🧺 Guardado en Sin fecha");
+        scheduleSavePlan("Guardado en Sin fecha");
       };
     }
 
@@ -1554,7 +1555,7 @@
         document.getElementById("casa-budget-in").value = "";
         document.getElementById("casa-due-in").value = "";
         renderCasa();
-        scheduleSaveCasa("🏠 Añadido a tu matriz de Casa");
+        scheduleSaveCasa("Añadido a tu matriz de Casa");
       };
     }
     const casaWa = document.getElementById("btn-casa-whatsapp");
@@ -1602,7 +1603,7 @@
   // =========================================================================
   const PAUSE_GUIDES = {
     antojo: {
-      title: "🍪 Antojo o ganas de comer por impulso",
+      title: "Antojo o ganas de comer por impulso",
       check: "Chequeo HALT + biología: ¿es hambre física real, cansancio por haber dormido poco, estrés o fase lútea de tu ciclo?",
       q2: "¿Cómo me sentiré dentro de 20 minutos si paro ahora o si elijo una opción que me siente bien?",
       alts: [
@@ -1612,7 +1613,7 @@
       ]
     },
     tabaco: {
-      title: "🚬 Ganas de fumar por ansiedad",
+      title: "Ganas de fumar por ansiedad",
       check: "Muchas veces no buscas nicotina, sino el ritual de 3 minutos: parar lo que estás haciendo y exhalar profundo.",
       q2: "¿Qué tensión estoy intentando descargar ahora mismo que podría soltar sin humo?",
       alts: [
@@ -1622,7 +1623,7 @@
       ]
     },
     pareja: {
-      title: "💬 Tensión o discusión de pareja",
+      title: "Tensión o discusión de pareja",
       check: "Regla de los 20 minutos (Gottman): cuando sube el pulso, el cerebro entra en modo defensa y no puede escuchar bien.",
       q2: "¿Qué siento de verdad debajo del enfado (miedo, cansancio, necesidad de cuidado) y qué quiero pedir con calma?",
       alts: [
@@ -1632,19 +1633,19 @@
       ]
     },
     agobio: {
-      title: "🌪️ Agobio o saturación mental",
+      title: "Agobio o saturación mental",
       check: "Tu cabeza está intentando resolver diez cosas a la vez; solo hace falta bajar el ritmo y elegir una.",
       q2: "¿Cuál es la única cosa pequeña que sí depende de mí en los próximos 15 minutos?",
       alts: [
         "Anclaje 5-4-3-2-1: nombra 3 cosas que ves, 2 que tocas y 1 sonido que escuchas ahora mismo.",
         "Suelta todo lo que te ronda en la caja «En la cabeza» y quédate solo con una tarea mini de 5 minutos.",
-        "Regálate 3 minutos de ojos cerrados en tu estudio «🧘 Meditar» para resetear el sistema nervioso."
+        "Regálate 3 minutos de ojos cerrados en tu estudio «Meditar» para resetear el sistema nervioso."
       ]
     }
   };
 
   let pauseTrig = "antojo";
-  let pauseOutcome = "🌊 Surfeé la ola";
+  let pauseOutcome = "Surfeé la ola";
   let pbRunning = false;
   let pbRem = 90;
   let pbEndMs = 0;
@@ -1656,8 +1657,8 @@
     const g = PAUSE_GUIDES[pauseTrig] || PAUSE_GUIDES.antojo;
     box.innerHTML =
       '<div class="pg-check"><strong>2 · Mira qué hay debajo</strong><span>' + esc(g.check) + '</span></div>' +
-      '<div class="pg-q2">💭 <em>' + esc(g.q2) + '</em></div>' +
-      '<div class="pg-alts-title">✨ 3 alternativas saludables para este momento:</div>' +
+      '<div class="pg-q2">' + ico('dialogo', 14) + ' <em>' + esc(g.q2) + '</em></div>' +
+      '<div class="pg-alts-title">' + ico('spark', 14) + ' 3 alternativas saludables para este momento:</div>' +
       '<ul class="pg-alts">' + g.alts.map((a) => '<li>' + esc(a) + '</li>').join("") + '</ul>';
 
     const extras = (B().getAppData && B().getAppData() && B().getAppData().extras) || [];
@@ -1665,7 +1666,7 @@
     const wEl = document.getElementById("pause-wins-txt");
     if (wEl) {
       wEl.textContent = wins > 0
-        ? "🌊 Llevas " + wins + (wins === 1 ? " pausa consciente registrada" : " pausas conscientes registradas")
+        ? "Llevas " + wins + (wins === 1 ? " pausa consciente registrada" : " pausas conscientes registradas")
         : "Para 90 segundos antes de actuar en automático";
     }
   }
@@ -1712,7 +1713,7 @@
     pbRunning = true;
     pbEndMs = Date.now() + 90 * 1000;
     const btn = document.getElementById("btn-pb-toggle");
-    if (btn) btn.textContent = "⏹ Parar";
+    if (btn) btn.innerHTML = ico("stop", 14) + " Parar";
 
     const tick = () => {
       const rem = Math.max(0, (pbEndMs - Date.now()) / 1000);
@@ -1743,7 +1744,7 @@
         pbRunning = false;
         if (orb) orb.classList.remove("inhale", "exhale");
         if (clk) clk.textContent = "00:00";
-        if (cue) cue.textContent = "✨ ¡90 segundos completados! Ahora decide tú.";
+        if (cue) cue.innerHTML = ico("spark", 15) + " ¡90 segundos completados! Ahora decide tú.";
         if (btn) btn.textContent = "▶ Repetir 90s";
         playSoftPauseChime();
         if (navigator.vibrate) { try { navigator.vibrate([120, 80, 120]); } catch {} }
@@ -1790,7 +1791,7 @@
       });
       document.getElementById("pause-need-in").value = "";
       B().setSync("", "Sincronizado con Drive");
-      B().showToast("🫧 ¡Pausa consciente guardada en tu Drive!");
+      B().showToast("¡Pausa consciente guardada en tu Drive!");
       B().setAppData(updated);
       closePauseModal();
     } catch (err) {

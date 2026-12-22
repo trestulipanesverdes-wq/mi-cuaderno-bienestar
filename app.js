@@ -1,3 +1,4 @@
+function ico(name, size) { return window.celIcon ? window.celIcon(name, size || 16) : ""; }
 // =========================================================================
 // MI CUADERNO DE BIENESTAR — Editorial Bento PWA Client (Zero personal data)
 // =========================================================================
@@ -14,12 +15,12 @@ const THEME_META = {
 
 const WATER_GOAL = 2.5; // Litros diarios
 const DAILY_HABITS = [
-  { id: "Creatina", icon: "💊", label: "Creatina" },
-  { id: "Magnesio", icon: "🌿", label: "Magnesio" },
-  { id: "Vitamina B12", icon: "⚡", label: "Vit. B12" },
-  { id: "Omega-3", icon: "🐟", label: "Omega-3" },
-  { id: "Sueño reparador", icon: "🌙", label: "Buen sueño" },
-  { id: "Luz solar", icon: "☀️", label: "Luz solar" }
+  { id: "Creatina", icon: "pill", label: "Creatina" },
+  { id: "Magnesio", icon: "leaf", label: "Magnesio" },
+  { id: "Vitamina B12", icon: "bolt", label: "Vit. B12" },
+  { id: "Omega-3", icon: "drop", label: "Omega-3" },
+  { id: "Sueño reparador", icon: "noche", label: "Buen sueño" },
+  { id: "Luz solar", icon: "sun", label: "Luz solar" }
 ];
 
 const BLOCK_META = {
@@ -67,7 +68,7 @@ const TECH = {
 let appData = null;
 let curWeek = 2;
 let curBlock = "infA";
-let curMood = "💛 Autocuidado";
+let curMood = "Autocuidado";
 let curStepIdx = 2;
 let nextPending = { week: 2, block: "infA" };
 let deferredInstallPrompt = null;
@@ -128,7 +129,7 @@ function applyNightMode(mode) {
   ["btn-night-toggle", "sb-night"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) {
-      el.textContent = isNight ? "☀️" : "🌙";
+      el.innerHTML = isNight ? ico("sun", id === "sb-night" ? 21 : 18) : ico("noche", id === "sb-night" ? 21 : 18);
       el.title = isNight ? "Cambiar a Modo Día" : "Cambiar a Modo Noche chill";
     }
   });
@@ -143,7 +144,7 @@ function applyNightMode(mode) {
 function toggleNightMode() {
   const isNight = document.body.getAttribute("data-mode") === "night";
   applyNightMode(isNight ? "day" : "night");
-  showToast(isNight ? "☀️ Modo Día activado" : "🌙 Modo Noche chill activado");
+  showToast(isNight ? "Modo Día activado" : "Modo Noche chill activado");
 }
 
 function applyTheme(theme) {
@@ -475,7 +476,7 @@ function renderOverview() {
   // 4. Weekly Training Strip
   const activeWk = nextPending.week;
   const activeReps = [8, 10, 12][(activeWk - 1) % 3];
-  document.getElementById("wk-strip-title").textContent = "🏋️ Semana " + (activeWk < 10 ? "0" + activeWk : activeWk) + " · Fuerza";
+  document.getElementById("wk-strip-title").innerHTML = ico("gym", 16) + " Semana " + (activeWk < 10 ? "0" + activeWk : activeWk) + " · Fuerza";
   document.getElementById("wk-strip-badge").textContent = "Objetivo 3×" + activeReps;
 
   const stripEl = document.getElementById("wk-mini-grid");
@@ -532,7 +533,7 @@ function renderHabitsAndWater() {
     const isOn = !!todayHabits[h.id];
     const btn = document.createElement("button");
     btn.className = "habit-chip" + (isOn ? " on" : "");
-    btn.innerHTML = '<span>' + h.icon + ' ' + esc(h.label) + '</span><span>' + (isOn ? '✓' : '○') + '</span>';
+    btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;">' + ico(h.icon, 14) + ' ' + esc(h.label) + '</span><span>' + (isOn ? '✓' : '○') + '</span>';
     btn.onclick = () => toggleHabit(h.id);
     chips.appendChild(btn);
   });
@@ -656,15 +657,15 @@ function renderGym() {
             '<div class="wt-val"><div class="wt-kg">' + esc(String(ex.weight).replace(".", ",")) + ' kg</div><div class="wt-reps">3 × ' + esc(ex.reps[0]) + '</div></div>' +
             '<button class="wt-btn w-inc" aria-label="Subir peso">+</button>' +
           '</div>' +
-          '<button type="button" class="timer-mini-btn" title="Iniciar descanso">⏱️</button>' +
-          '<button class="st-btn' + (isDone ? ' done' : isExp ? ' express' : '') + '">' + (isDone ? '✓ Hecho' : isExp ? '⚡ Express' : '○ Pendiente') + '</button>' +
+          '<button type="button" class="timer-mini-btn" title="Iniciar descanso">' + ico('clock', 15) + '</button>' +
+          '<button class="st-btn' + (isDone ? ' done' : isExp ? ' express' : '') + '">' + (isDone ? '✓ Hecho' : isExp ? ico('bolt', 13) + ' Express' : '○ Pendiente') + '</button>' +
         '</div>' +
       '</div>' +
-      '<details class="tech"><summary>📖 Ver ajuste y técnica rápida</summary>' +
+      '<details class="tech"><summary>' + ico('recipes', 14) + ' Ver ajuste y técnica rápida</summary>' +
         '<div class="tech-grid">' +
           '<div class="tech-box"><strong>Ajuste</strong>' + esc(t.s) + '</div>' +
-          '<div class="tech-box"><strong style="color:var(--err);">❌ Evita</strong>' + esc(t.e) + '</div>' +
-          '<div class="tech-box"><strong style="color:var(--ok);">✅ Señal de éxito</strong>' + esc(t.o) + '</div>' +
+          '<div class="tech-box"><strong style="color:var(--err);">' + ico('warning', 13) + ' Evita</strong>' + esc(t.e) + '</div>' +
+          '<div class="tech-box"><strong style="color:var(--ok);">' + ico('check', 13) + ' Señal de éxito</strong>' + esc(t.o) + '</div>' +
         '</div>' +
       '</details>';
 
@@ -816,20 +817,20 @@ function renderDiary() {
 // Menstrual Cycle Engine (Saved live in Google Sheet "✨ Hábitos y Extras")
 // =========================================================================
 const CYCLE_SYMPTOMS = [
-  "⚡ Energía alta",
-  "💧 Retención",
-  "🎈 Hinchazón",
-  "🍫 Antojos",
-  "🤕 Cólicos",
-  "😴 Más cansada",
-  "😊 Buen ánimo",
-  "✨ Sin molestias"
+  { val: "Energía alta", icon: "bolt" },
+  { val: "Retención", icon: "drop" },
+  { val: "Hinchazón", icon: "wave" },
+  { val: "Antojos", icon: "bowl" },
+  { val: "Cólicos", icon: "flame" },
+  { val: "Más cansada", icon: "noche" },
+  { val: "Buen ánimo", icon: "sun" },
+  { val: "Sin molestias", icon: "spark" }
 ];
 
 const PHASE_META = {
   menstrual: {
     key: "menstrual",
-    badge: "🩸 Fase Menstrual",
+    badge: "Fase Menstrual", icon: "drop",
     name: "Menstrual",
     glance: "Renovación y calma · Escucha tu cuerpo, prioriza técnica y descanso; el peso suele bajar al soltar líquidos.",
     gym: "Mantén rutina suave o modo Express si notas fatiga; cero presión por subir cargas.",
@@ -838,7 +839,7 @@ const PHASE_META = {
   },
   folicular: {
     key: "folicular",
-    badge: "🌱 Fase Folicular",
+    badge: "Fase Folicular", icon: "leaf",
     name: "Folicular",
     glance: "Energía y fuerza en subida · Gran recuperación muscular y menos retención de líquidos.",
     gym: "Momento ideal para entrenar con ganas, cuidar técnica y disfrutar de las progresiones.",
@@ -847,7 +848,7 @@ const PHASE_META = {
   },
   ovulacion: {
     key: "ovulacion",
-    badge: "✨ Ovulación",
+    badge: "Ovulación", icon: "spark",
     name: "Ovulación",
     glance: "Pico de fuerza, vitalidad y confianza · Gran momento para empujar tus cargas.",
     gym: "Suele ser tu ventana de máximo rendimiento en máquinas de fuerza (calienta bien articulaciones).",
@@ -856,7 +857,7 @@ const PHASE_META = {
   },
   lutea: {
     key: "lutea",
-    badge: "🌙 Fase Lútea",
+    badge: "Fase Lútea", icon: "noche",
     name: "Lútea",
     glance: "Paciencia con la báscula · La progesterona retiene agua (+0,5 a +1,5 kg temporales); NO es grasa.",
     gym: "Sigue cumpliendo tus bloques aunque percibas algo más de esfuerzo; cada sesión suma igual.",
@@ -975,14 +976,14 @@ function renderCycle() {
 
   if (!latest) {
     cgPill.className = "cg-phase-pill empty";
-    cgPill.textContent = "🌸 Ciclo menstrual";
+    cgPill.innerHTML = ico("cycle", 14) + " Ciclo menstrual";
     cgDayTxt.textContent = "Sin fecha aún";
     cgTitle.innerHTML = "Registra tu último periodo";
     cgTip.textContent = "Verás tu fase actual de un vistazo y cómo influye en tu energía, entreno y báscula.";
     cgNext.textContent = "Guardado en tu Excel";
     cgTrack.innerHTML = buildPhaseTrackHTML(28, 5, null);
 
-    heroPhase.textContent = "🌸 Sin registrar aún";
+    heroPhase.innerHTML = ico("cycle", 14) + " Sin registrar aún";
     heroNext.textContent = "";
     heroDay.textContent = "Día —";
     heroDesc.textContent = "Anota abajo la fecha en la que empezó tu última regla para ver tu fase actual, tu próxima fecha estimada y consejos adaptados.";
@@ -1016,7 +1017,7 @@ function renderCycle() {
 
     // Overview Ribbon
     cgPill.className = "cg-phase-pill " + phase.key;
-    cgPill.textContent = phase.badge;
+    cgPill.innerHTML = ico(phase.icon || "cycle", 14) + " " + esc(phase.badge);
     cgDayTxt.textContent = "Inicio: " + fmtShortDate(latest.dateObj);
     cgTitle.innerHTML = "Día " + dayOfCycle + " de " + cLen + " · <em>" + esc(phase.name) + "</em>";
     cgTip.textContent = phase.glance;
@@ -1024,7 +1025,7 @@ function renderCycle() {
     cgTrack.innerHTML = buildPhaseTrackHTML(cLen, bLen, dayOfCycle);
 
     // Full Cycle Tab Hero
-    heroPhase.textContent = phase.badge;
+    heroPhase.innerHTML = ico(phase.icon || "cycle", 14) + " " + esc(phase.badge);
     heroNext.textContent = nextStr;
     heroDay.textContent = "Día " + dayOfCycle + " / " + cLen;
     heroDesc.textContent = phase.glance;
@@ -1032,21 +1033,21 @@ function renderCycle() {
     heroRing.innerHTML = buildRingSVG(pct, 106, 9, "rgba(255,255,255,0.18)", "#FFE38F", phase.name.toUpperCase(), "D" + dayOfCycle);
     heroTrack.innerHTML = buildPhaseTrackHTML(cLen, bLen, dayOfCycle);
     tipsGrid.innerHTML =
-      '<div class="cycle-tip-pill"><strong>🏋️ Entreno</strong>' + esc(phase.gym) + '</div>' +
-      '<div class="cycle-tip-pill"><strong>⚖️ Báscula</strong>' + esc(phase.scale) + '</div>' +
-      '<div class="cycle-tip-pill"><strong>🌿 Autocuidado</strong>' + esc(phase.care) + '</div>';
+      '<div class="cycle-tip-pill"><strong>' + ico('gym', 14) + ' Entreno</strong>' + esc(phase.gym) + '</div>' +
+      '<div class="cycle-tip-pill"><strong>' + ico('scale', 14) + ' Báscula</strong>' + esc(phase.scale) + '</div>' +
+      '<div class="cycle-tip-pill"><strong>' + ico('leaf', 14) + ' Autocuidado</strong>' + esc(phase.care) + '</div>';
   }
 
   // Symptoms chips
   const sg = document.getElementById("cy-symp-grid");
   sg.innerHTML = "";
   CYCLE_SYMPTOMS.forEach((sym) => {
-    const isOn = todaySymptoms.includes(sym);
+    const isOn = todaySymptoms.includes(sym.val);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "symp-chip" + (isOn ? " on" : "");
-    btn.textContent = sym + (isOn ? " ✓" : "");
-    btn.onclick = () => toggleSymptom(sym);
+    btn.innerHTML = ico(sym.icon, 14) + " " + esc(sym.val) + (isOn ? " ✓" : "");
+    btn.onclick = () => toggleSymptom(sym.val);
     sg.appendChild(btn);
   });
 
@@ -1088,7 +1089,7 @@ async function savePeriodStart(isoDate, cycleLen, bleedLen) {
     });
     syncExtrasFromData();
     setSync("", "Sincronizado con Drive");
-    showToast("🌸 Ciclo guardado en tu Excel");
+    showToast("Ciclo guardado en tu Excel");
     renderAll();
   } catch (err) {
     setSync("error", err.message);
@@ -1236,7 +1237,7 @@ document.getElementById("btn-save-diary").onclick = async () => {
     appData = await apiPost({ action: "saveDiary", weekNum: wk, mood: curMood, text: txt });
     document.getElementById("diary-text").value = "";
     setSync("", "Sincronizado con Drive");
-    showToast("💛 Guardado en tu diario");
+    showToast("Guardado en tu diario");
     renderAll();
   } catch (err) {
     setSync("error", err.message);
@@ -1252,7 +1253,7 @@ document.getElementById("setup-form").onsubmit = async (e) => {
   const errBox = document.getElementById("setup-err");
   errBox.classList.add("hidden");
   btn.disabled = true;
-  btn.textContent = "⏳ Conectando con tu Drive...";
+  btn.innerHTML = ico("clock", 15) + " Conectando con tu Drive...";
 
   try {
     const data = await apiGet(url, pin);
@@ -1269,7 +1270,7 @@ document.getElementById("setup-form").onsubmit = async (e) => {
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
-    btn.textContent = "🔗 Conectar con mi Google Drive";
+    btn.innerHTML = ico("link", 15) + " Conectar con mi Google Drive";
   }
 };
 
@@ -1287,7 +1288,7 @@ document.querySelectorAll(".theme-opt").forEach((b) => {
   b.onclick = () => {
     applyTheme(b.dataset.theme);
     renderAll();
-    showToast("🎨 Estilo actualizado");
+    showToast("Estilo actualizado");
   };
 });
 document.getElementById("btn-copy-device-link").onclick = async () => {
@@ -1296,7 +1297,7 @@ document.getElementById("btn-copy-device-link").onclick = async () => {
   const shareUrl = base + "?api=" + encodeURIComponent(cfg.url);
   try {
     await navigator.clipboard.writeText(shareUrl);
-    showToast("📋 Enlace copiado (solo te pedirá tu PIN)");
+    showToast("Enlace copiado (solo te pedirá tu PIN)");
   } catch {
     prompt("Copia este enlace para abrirlo en tu otro dispositivo:", shareUrl);
   }
@@ -1318,7 +1319,7 @@ document.getElementById("btn-install").onclick = async () => {
   deferredInstallPrompt.prompt();
   const choice = await deferredInstallPrompt.userChoice;
   if (choice && choice.outcome === "accepted") {
-    showToast("🎉 ¡App instalada!");
+    showToast("¡App instalada!");
     document.getElementById("btn-install").classList.add("hidden");
   }
   deferredInstallPrompt = null;
@@ -1381,7 +1382,7 @@ function updateRestUI() {
 function startRestTimer(seconds, label) {
   restTotalSec = Math.max(15, Number(seconds) || 90);
   restEndMs = Date.now() + restTotalSec * 1000;
-  document.getElementById("rest-title").textContent = label ? "⏱️ Descanso · " + label : "⏱️ Descanso en marcha";
+  document.getElementById("rest-title").innerHTML = ico("clock", 15) + (label ? " Descanso · " + esc(label) : " Descanso en marcha");
   document.getElementById("rest-sub").textContent = "Respira hondo · Te aviso al terminar";
   document.getElementById("rest-add").classList.remove("hidden");
   document.getElementById("rest-stop").classList.remove("hidden");
@@ -1405,13 +1406,13 @@ function stopRestTimer(finished) {
   document.getElementById("rest-prog-fill").style.width = finished ? "100%" : "0%";
   document.getElementById("rest-clock").textContent = finished ? "00:00" : "01:30";
   if (finished) {
-    document.getElementById("rest-title").textContent = "✅ ¡Descanso terminado!";
-    document.getElementById("rest-sub").textContent = "A por tu siguiente serie 💪";
+    document.getElementById("rest-title").innerHTML = ico("check", 15) + " ¡Descanso terminado!";
+    document.getElementById("rest-sub").textContent = "A por tu siguiente serie";
     playSoftChime();
     if (navigator.vibrate) { try { navigator.vibrate([180, 90, 180]); } catch {} }
-    showToast("⏱️ ¡Descanso listo! A por la siguiente serie 💪");
+    showToast("¡Descanso listo! A por la siguiente serie");
   } else {
-    document.getElementById("rest-title").textContent = "⏱️ Cronómetro de descanso";
+    document.getElementById("rest-title").innerHTML = ico("clock", 15) + " Cronómetro de descanso";
     document.getElementById("rest-sub").textContent = "Toca un tiempo o el reloj en cada ejercicio";
   }
 }
@@ -1437,7 +1438,7 @@ function renderWeeklyBulletin() {
   const wk = nextPending.week || 1;
   const isSunday = new Date().getDay() === 0;
   document.getElementById("bul-week-badge").textContent =
-    (isSunday ? "✨ Domingo · " : "") + "Semana " + (wk < 10 ? "0" + wk : wk);
+    (isSunday ? "Domingo · " : "") + "Semana " + (wk < 10 ? "0" + wk : wk);
 
   // 1. Gym this week
   let doneBlocks = 0;
@@ -1551,7 +1552,7 @@ function renderLibrary() {
 
   let html = "";
   if (items.length) {
-    html += '<div class="lib-section-lbl">🍽️ Recetarios Visuales y Guías Holísticas</div>';
+    html += '<div class="lib-section-lbl">' + ico('recipes', 15) + ' Recetarios Visuales y Guías Holísticas</div>';
     html += items.map((it) =>
       '<a class="lib-item" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
         '<div class="lib-item-main"><div><div class="lib-item-title">' + esc(it.title) + '</div>' +
@@ -1566,10 +1567,10 @@ function renderLibrary() {
   }
 
   if (gymKeys.length) {
-    html += '<div class="lib-section-lbl">🏋️ Manuales Visuales de Técnica (Gym)</div>';
+    html += '<div class="lib-section-lbl">' + ico('gym', 15) + ' Manuales Visuales de Técnica (Gym)</div>';
     html += gymKeys.map((k) =>
       '<a class="lib-item" href="' + esc(pdfs[k]) + '" target="_blank" rel="noopener">' +
-        '<div class="lib-item-main"><div><div class="lib-item-title">📖 ' + esc(BLOCK_META[k].name) + ' · ' + esc(BLOCK_META[k].focus) + '</div>' +
+        '<div class="lib-item-main"><div><div class="lib-item-title">' + ico('recipes', 15) + ' ' + esc(BLOCK_META[k].name) + ' · ' + esc(BLOCK_META[k].focus) + '</div>' +
         '<div class="lib-item-sub">Guía visual de máquinas paso a paso</div></div></div>' +
         '<span style="font-weight:800;color:var(--primary);">↗</span>' +
       '</a>'
@@ -1686,7 +1687,7 @@ async function renderRecipes() {
   if (!list.length) {
     grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;">' +
       (curRecFilter === "fav"
-        ? "Todavía no has marcado recetas favoritas. Toca el corazón 🤍 en las que más te gusten."
+        ? "Todavía no has marcado recetas favoritas. Toca el corazón en las que más te gusten."
         : "No hay recetas que coincidan con ese filtro.") +
     '</div>';
     return;
@@ -1701,11 +1702,11 @@ async function renderRecipes() {
       '<div class="rec-photo-wrap">' +
         '<img src="' + esc(r.img) + '" alt="' + esc(r.title) + '" loading="lazy" />' +
         (r.badge ? '<span class="rec-badge">' + esc(r.badge) + '</span>' : '') +
-        '<button type="button" class="rec-fav-btn" aria-label="Favorita">' + (isFav ? '❤️' : '🤍') + '</button>' +
+        '<button type="button" class="rec-fav-btn' + (isFav ? ' is-fav' : '') + '" aria-label="Favorita">' + ico('diary', 16) + '</button>' +
         '<div class="rec-macros-bar">' +
           '<span>' + esc(r.kcal) + '</span>' +
           '<span class="prot">' + esc(r.protein) + '</span>' +
-          '<span>⏱ ' + esc(r.time) + '</span>' +
+          '<span>' + ico('clock', 13) + ' ' + esc(r.time) + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="rec-card-body">' +
@@ -1731,7 +1732,7 @@ function toggleFavRecipe(id) {
   else favRecipeSet.add(id);
   renderRecipes();
   if (currentModalRecipe && currentModalRecipe.id === id) {
-    document.getElementById("rm-fav-btn").textContent = favRecipeSet.has(id) ? "❤️ Favorita" : "🤍 Favorita";
+    document.getElementById("rm-fav-btn").innerHTML = ico("diary", 15) + (favRecipeSet.has(id) ? " En favoritas" : " Guardar favorita");
   }
   saveFavRecipes();
 }
@@ -1744,15 +1745,15 @@ function openRecipeModal(r) {
   document.getElementById("rm-title").textContent = r.title;
   document.getElementById("rm-kcal").textContent = r.kcal;
   document.getElementById("rm-prot").textContent = r.protein;
-  document.getElementById("rm-time").textContent = "⏱ " + r.time;
-  document.getElementById("rm-fav-btn").textContent = favRecipeSet.has(r.id) ? "❤️ Favorita" : "🤍 Favorita";
+  document.getElementById("rm-time").innerHTML = ico("clock", 14) + " " + esc(r.time);
+  document.getElementById("rm-fav-btn").innerHTML = ico("diary", 15) + (favRecipeSet.has(r.id) ? " En favoritas" : " Guardar favorita");
   document.getElementById("rm-ings").innerHTML = (r.ingredients || []).map((pair) =>
     '<li><strong>' + esc(pair[0]) + '</strong> ' + esc(pair[1]) + '</li>'
   ).join("");
   document.getElementById("rm-prep").textContent = r.prep || "";
   const cBox = document.getElementById("rm-couple-box");
   if (r.couple) {
-    cBox.innerHTML = '<strong>' + (r.cat === "almuerzos" ? "💡 Tip práctico:" : "👥 Versión para dos:") + '</strong> ' + esc(r.couple);
+    cBox.innerHTML = '<strong>' + (r.cat === "almuerzos" ? ico('bulb', 14) + " Tip práctico:" : ico('users', 14) + " Versión para dos:") + '</strong> ' + esc(r.couple);
     cBox.classList.remove("hidden");
   } else {
     cBox.classList.add("hidden");
@@ -1814,7 +1815,7 @@ document.getElementById("lib-add-form").onsubmit = async (e) => {
     });
     e.target.reset();
     setSync("", "Sincronizado con Drive");
-    showToast("📖 Enlace guardado en tu Drive");
+    showToast("Enlace guardado en tu Drive");
     renderLibrary();
   } catch (err) {
     setSync("error", err.message);
@@ -1843,7 +1844,7 @@ async function importPendingLibraryLinks() {
     setSync("", "Sincronizado con Drive");
     renderAll();
     openLibraryModal();
-    showToast("📖 ¡Recetarios y guías guardados en tu Drive!");
+    showToast("¡Recetarios y guías guardados en tu Drive!");
   } catch (err) {
     setSync("error", err.message);
   }
@@ -1855,7 +1856,7 @@ async function importPendingLibraryLinks() {
 const SHOP_STORES = [
   {
     key: "fruteria",
-    title: "🥦 Frutería",
+    title: "Frutería",
     items: [
       "Boniato", "Patatas", "Patatas baby", "Aguacates", "Tomates / cherry",
       "Brotes / espinacas", "Brócoli", "Calabacín", "Pimientos", "Champiñones / setas",
@@ -1867,14 +1868,14 @@ const SHOP_STORES = [
   },
   {
     key: "pescaderia",
-    title: "🐟 Pescadería",
+    title: "Pescadería",
     items: [
       "Salmón", "Merluza", "Lubina / dorada", "Gambas peladas", "Mejillones / pulpo"
     ]
   },
   {
     key: "carniceria",
-    title: "🥩 Carnicería",
+    title: "Carnicería",
     items: [
       "Pechuga / contramuslo pollo", "Pechuga / solomillo pavo",
       "Carne picada / hamburguesas", "Filete de ternera",
@@ -1883,7 +1884,7 @@ const SHOP_STORES = [
   },
   {
     key: "mercadona",
-    title: "🛒 Mercadona (Despensa y Lácteos)",
+    title: "Mercadona (Despensa y Lácteos)",
     items: [
       "Huevos L", "Yogur griego natural", "Skyr / yogur proteico",
       "Queso fresco / cottage", "Queso feta / rallado", "Leche / bebida almendra",
@@ -2072,7 +2073,7 @@ function renderShop() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "shop-chip" + (isNeed ? " need" : "");
-      btn.innerHTML = '<span>' + (isNeed ? "🛒 " : "") + esc(it.name) + '</span>' +
+      btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:5px;">' + (isNeed ? ico('shop', 13) + ' ' : '') + esc(it.name) + '</span>' +
         (it.custom ? '<span class="rm-custom" title="Quitar producto personalizado">✕</span>' : '');
       btn.onclick = (ev) => {
         if (it.custom && ev.target.classList.contains("rm-custom")) {
@@ -2099,7 +2100,7 @@ function renderShop() {
 }
 
 function buildWhatsAppShoppingText() {
-  const lines = ["🛒 *Lista de la compra*"];
+  const lines = ["*Lista de la compra*"];
   let count = 0;
   SHOP_STORES.forEach((st) => {
     const customs = shopCustomItems.filter((c) => c.store === st.key).map((c) => c.name);
@@ -2124,16 +2125,16 @@ document.getElementById("btn-shop-only-marked").onclick = () => {
 async function copyShopList() {
   const { text, count } = buildWhatsAppShoppingText();
   if (!count) {
-    showToast("Marca primero algún producto que falte 🛒");
+    showToast("Marca primero algún producto que falte");
     return;
   }
   document.getElementById("shop-wa-pre").textContent = text;
   document.getElementById("shop-wa-box").classList.remove("hidden");
   try {
     await navigator.clipboard.writeText(text);
-    showToast("📋 ¡Lista copiada! Lista para pegar en WhatsApp");
+    showToast("¡Lista copiada! Lista para pegar en WhatsApp");
   } catch {
-    showToast("✅ Lista generada abajo · Pulsa Copiar");
+    showToast("Lista generada abajo · Pulsa Copiar");
   }
 }
 
@@ -2151,7 +2152,7 @@ document.getElementById("btn-shop-reset").onclick = () => {
   }
   if (!shopResetArmed) {
     shopResetArmed = true;
-    btn.textContent = "⚠️ ¿Desmarcar todo?";
+    btn.innerHTML = ico("warning", 14) + " ¿Desmarcar todo?";
     clearTimeout(shopResetTimer);
     shopResetTimer = setTimeout(() => {
       shopResetArmed = false;
@@ -2167,7 +2168,7 @@ document.getElementById("btn-shop-reset").onclick = () => {
   document.getElementById("shop-wa-box").classList.add("hidden");
   renderShop();
   scheduleSaveShop();
-  showToast("✨ Lista reiniciada (todo comprado)");
+  showToast("Lista reiniciada (todo comprado)");
 };
 
 document.getElementById("shop-add-form").onsubmit = (e) => {
@@ -2185,7 +2186,7 @@ document.getElementById("shop-add-form").onsubmit = (e) => {
   document.getElementById("shop-new-name").value = "";
   renderShop();
   saveShopCustomAndNeed();
-  showToast("🛒 Añadido y marcado: " + nm);
+  showToast("Añadido y marcado: " + nm);
 };
 
 // =========================================================================
@@ -2210,10 +2211,10 @@ const MED_STYLES = {
       { t: "3. Si te distraes", b: "¡Enhorabuena por darte cuenta! Sonríe por dentro, suelta el pensamiento y vuelve suave a la respiración." }
     ],
     cues: [
-      { at: 0.00, title: "🪷 Paso 1 · Aterrizar", text: "Apoya los pies, suelta los hombros y haz dos exhalaciones largas. No tienes que resolver nada durante estos minutos." },
-      { at: 0.18, title: "🌬️ Paso 2 · Ancla en la respiración", text: "Lleva una atención suave al aire entrando y saliendo. Sin forzar el ritmo: solo acompaña cada respiración." },
-      { at: 0.55, title: "☁️ Paso 3 · El músculo de volver", text: "Si la mente salta a tareas o pensamientos, obsérvalo con cariño como una nube que pasa y vuelve a sentir el aire." },
-      { at: 0.85, title: "✨ Paso 4 · Cierre con gratitud", text: "Suelta incluso el intento de meditar. Quédate sintiendo el cuerpo sereno y agradece haberte regalado esta pausa." }
+      { at: 0.00, title: "Paso 1 · Aterrizar", text: "Apoya los pies, suelta los hombros y haz dos exhalaciones largas. No tienes que resolver nada durante estos minutos." },
+      { at: 0.18, title: "Paso 2 · Ancla en la respiración", text: "Lleva una atención suave al aire entrando y saliendo. Sin forzar el ritmo: solo acompaña cada respiración." },
+      { at: 0.55, title: "Paso 3 · El músculo de volver", text: "Si la mente salta a tareas o pensamientos, obsérvalo con cariño como una nube que pasa y vuelve a sentir el aire." },
+      { at: 0.85, title: "Paso 4 · Cierre con gratitud", text: "Suelta incluso el intento de meditar. Quédate sintiendo el cuerpo sereno y agradece haberte regalado esta pausa." }
     ]
   },
   lynch: {
@@ -2225,10 +2226,10 @@ const MED_STYLES = {
       { t: "3. Bucear hacia dentro", b: "Si vienen pensamientos es normal. Cuando notes que dejaste el sonido, vuelve a dejarlo flotar sin esfuerzo." }
     ],
     cues: [
-      { at: 0.00, title: "🌊 Paso 1 · Cerrar y soltar", text: "Cierra los ojos suavemente, relaja la frente y los hombros. Deja que la superficie ruidosa del día se quede arriba." },
-      { at: 0.16, title: "🐟 Paso 2 · Deja flotar tu mantra", text: "Empieza a repetir mentalmente y sin esfuerzo tu palabra suave («calma» o «so-hum»), como un susurro ligero." },
-      { at: 0.55, title: "✨ Paso 3 · Océano tranquilo", text: "No empujes los pensamientos ni luches contra ellos. Si te fuiste, simplemente deja volver tu mantra con total suavidad." },
-      { at: 0.85, title: "🌅 Paso 4 · Volver despacio", text: "Deja ir la palabra mental. Quédate respirando suave con los ojos cerrados unos segundos antes de abrirlos." }
+      { at: 0.00, title: "Paso 1 · Cerrar y soltar", text: "Cierra los ojos suavemente, relaja la frente y los hombros. Deja que la superficie ruidosa del día se quede arriba." },
+      { at: 0.16, title: "Paso 2 · Deja flotar tu mantra", text: "Empieza a repetir mentalmente y sin esfuerzo tu palabra suave («calma» o «so-hum»), como un susurro ligero." },
+      { at: 0.55, title: "Paso 3 · Océano tranquilo", text: "No empujes los pensamientos ni luches contra ellos. Si te fuiste, simplemente deja volver tu mantra con total suavidad." },
+      { at: 0.85, title: "Paso 4 · Volver despacio", text: "Deja ir la palabra mental. Quédate respirando suave con los ojos cerrados unos segundos antes de abrirlos." }
     ]
   },
   nsdr: {
@@ -2240,10 +2241,10 @@ const MED_STYLES = {
       { t: "3. Sin exigencia", b: "Solo descansa el sistema nervioso. Aunque te quedes en duermevela suave, tu cerebro se recarga igual." }
     ],
     cues: [
-      { at: 0.00, title: "🌙 Paso 1 · Soltar el peso", text: "Siente el peso de tu cuerpo apoyado. Haz dos exhalaciones largas y deja caer los hombros y la mandíbula." },
-      { at: 0.22, title: "🦶 Paso 2 · Piernas y cadera", text: "Lleva la atención a los pies, pantorrillas y muslos. Al exhalar, siente cómo se aflojan por completo." },
-      { at: 0.55, title: "🫁 Paso 3 · Abdomen, pecho y cuello", text: "Suelta la barriga, el pecho, los brazos, el cuello y el entrecejo. Deja que la cara descanse." },
-      { at: 0.85, title: "🔋 Paso 4 · Despertar fresco", text: "Haz una inhalación profunda, mueve suavemente dedos de manos y pies, y vuelve con la mente más despejada." }
+      { at: 0.00, title: "Paso 1 · Soltar el peso", text: "Siente el peso de tu cuerpo apoyado. Haz dos exhalaciones largas y deja caer los hombros y la mandíbula." },
+      { at: 0.22, title: "Paso 2 · Piernas y cadera", text: "Lleva la atención a los pies, pantorrillas y muslos. Al exhalar, siente cómo se aflojan por completo." },
+      { at: 0.55, title: "Paso 3 · Abdomen, pecho y cuello", text: "Suelta la barriga, el pecho, los brazos, el cuello y el entrecejo. Deja que la cara descanse." },
+      { at: 0.85, title: "Paso 4 · Despertar fresco", text: "Haz una inhalación profunda, mueve suavemente dedos de manos y pies, y vuelve con la mente más despejada." }
     ]
   }
 };
@@ -2328,7 +2329,7 @@ function renderMeditate() {
   // Update top shortcut button
   const topBtn = document.getElementById("btn-top-meditate");
   if (topBtn) {
-    topBtn.textContent = doneToday ? "🧘 Meditar ✓" : "🧘 Meditar";
+    topBtn.innerHTML = ico("meditate", 16) + (doneToday ? " Meditar ✓" : " Meditar");
     topBtn.style.background = doneToday ? "var(--ok-pale)" : "";
     topBtn.style.color = doneToday ? "var(--ok)" : "";
   }
@@ -2390,7 +2391,7 @@ function renderMeditate() {
   ).join("");
 
   if (!medRunning && !medPaused) {
-    document.getElementById("med-cue-title").textContent = "🪷 " + stObj.name;
+    document.getElementById("med-cue-title").innerHTML = ico("cycle", 15) + " " + esc(stObj.name);
     document.getElementById("med-cue-body").textContent = stObj.cues[0].text;
   }
 
@@ -2509,7 +2510,7 @@ async function logMeditationSession(minutes, styleKey) {
     });
     medUserPickedMin = false;
     setSync("", "Sincronizado con Drive");
-    showToast("🧘 ¡Sesión de " + minutes + " min guardada en tu Drive!");
+    showToast("¡Sesión de " + minutes + " min guardada en tu Drive!");
     renderAll();
   } catch (err) {
     setSync("error", err.message);
@@ -2523,8 +2524,8 @@ function finishMeditation() {
   medInterval = null;
   document.getElementById("med-orb").classList.remove("inhale", "exhale");
   document.getElementById("med-clock").textContent = "00:00";
-  document.getElementById("med-breath-cue").textContent = "COMPLETADA ✨";
-  document.getElementById("med-cue-title").textContent = "✨ ¡Sesión completada!";
+  document.getElementById("med-breath-cue").textContent = "COMPLETADA";
+  document.getElementById("med-cue-title").innerHTML = ico("spark", 15) + " ¡Sesión completada!";
   document.getElementById("med-cue-body").textContent = "Tómate 20–30 segundos respirando suave antes de levantarte. Ya lo he guardado en tu Excel de Google Drive.";
   document.getElementById("med-btn-start").textContent = "▶ Repetir sesión";
   document.getElementById("med-btn-start").classList.remove("hidden");
@@ -2566,7 +2567,7 @@ window.BienestarApp = {
     medStyleKey = "rinchen";
     switchTab("meditate");
     renderMeditate();
-    showToast("🧘 3 minutos de calma listos para ti");
+    showToast("3 minutos de calma listos para ti");
   }
 };
 document.getElementById("med-btn-start").onclick = startMeditation;
@@ -2575,9 +2576,9 @@ document.getElementById("med-btn-reset").onclick = resetMeditation;
 document.getElementById("med-btn-voice").onclick = () => {
   medVoiceOn = !medVoiceOn;
   const b = document.getElementById("med-btn-voice");
-  b.textContent = medVoiceOn ? "🔊 Voz guía activa" : "🔇 Solo campana";
+  b.innerHTML = medVoiceOn ? ico("volume", 15) + " Voz guía activa" : ico("mute", 15) + " Solo campana";
   b.classList.toggle("active", medVoiceOn);
-  showToast(medVoiceOn ? "🔊 Indicaciones habladas activadas" : "🔇 Solo campana tibetana");
+  showToast(medVoiceOn ? "Indicaciones habladas activadas" : "Solo campana tibetana");
 };
 document.getElementById("med-btn-log-manual").onclick = () => {
   logMeditationSession(medSelectedMin, medStyleKey);
@@ -2600,7 +2601,7 @@ document.querySelectorAll(".mode-opt").forEach((el) => {
   el.onclick = () => {
     const m = el.dataset.mode === "night" ? "night" : "day";
     applyNightMode(m);
-    showToast(m === "night" ? "🌙 Modo Noche chill activado" : "☀️ Modo Día activado");
+    showToast(m === "night" ? "Modo Noche chill activado" : "Modo Día activado");
   };
 });
 
@@ -2625,6 +2626,7 @@ if ("serviceWorker" in navigator) {
 
 // Boot
 (function boot() {
+  if (window.celHydrate) window.celHydrate(document);
   applyTheme(localStorage.getItem(STORAGE_THEME) || "editorial");
   applyNightMode(localStorage.getItem(STORAGE_MODE) || "day");
   initSelectors();

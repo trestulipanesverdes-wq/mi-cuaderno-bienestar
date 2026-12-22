@@ -3127,3 +3127,103 @@ body[data-mode="night"] .btn-brief-pause-lg {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Style 4 · Orgánico & Celestial SVG Icons */
+.cel-ico {
+  display: inline-block;
+  vertical-align: -0.2em;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+.cel-ico .cel-acc { stroke: var(--primary); }
+.cel-ico .cel-fill { fill: var(--primary-pale); }
+.cel-ico .cel-dot { fill: currentColor; stroke: none; }
+.cel-ico .cel-dot-acc { fill: var(--primary); stroke: none; }
+
+/* High-contrast celestial tint inside dark / filled / active surfaces */
+.btn-primary .cel-ico .cel-acc,
+.btn-pill-dark .cel-ico .cel-acc,
+.btn-pause-pill .cel-ico .cel-acc,
+.btn-brief-pause-lg .cel-ico .cel-acc,
+.fab-pause .cel-ico .cel-acc,
+.astro-card .cel-ico .cel-acc,
+.hero-plum .cel-ico .cel-acc,
+.sb-btn.active .cel-ico .cel-acc,
+.bnav-btn.active .cel-ico .cel-acc,
+.mode-opt.active .cel-ico .cel-acc,
+.sub-pill.active .cel-ico .cel-acc,
+.toast .cel-ico .cel-acc {
+  stroke: currentColor;
+  opacity: 0.92;
+}
+.btn-primary .cel-ico .cel-dot-acc,
+.btn-pill-dark .cel-ico .cel-dot-acc,
+.btn-pause-pill .cel-ico .cel-dot-acc,
+.btn-brief-pause-lg .cel-ico .cel-dot-acc,
+.fab-pause .cel-ico .cel-dot-acc,
+.astro-card .cel-ico .cel-dot-acc,
+.hero-plum .cel-ico .cel-dot-acc,
+.sb-btn.active .cel-ico .cel-dot-acc,
+.bnav-btn.active .cel-ico .cel-dot-acc,
+.mode-opt.active .cel-ico .cel-dot-acc,
+.sub-pill.active .cel-ico .cel-dot-acc,
+.toast .cel-ico .cel-dot-acc {
+  fill: currentColor;
+}
+.btn-primary .cel-ico .cel-fill,
+.btn-pill-dark .cel-ico .cel-fill,
+.btn-pause-pill .cel-ico .cel-fill,
+.btn-brief-pause-lg .cel-ico .cel-fill,
+.fab-pause .cel-ico .cel-fill,
+.astro-card .cel-ico .cel-fill,
+.hero-plum .cel-ico .cel-fill,
+.sb-btn.active .cel-ico .cel-fill,
+.bnav-btn.active .cel-ico .cel-fill,
+.mode-opt.active .cel-ico .cel-fill {
+  fill: rgba(255, 255, 255, 0.20);
+}
+.bnav-btn .ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+}
+.sb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-pill-soft,
+.btn-pill-dark,
+.btn-primary,
+.btn-install,
+.pause-trig,
+.pause-out,
+.emo-manage-btn,
+.med-sec-btn,
+.med-start-btn,
+.cw-fam-pill,
+.cw-crumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.rec-fav-btn.is-fav {
+  color: var(--primary);
+}
+.rec-fav-btn.is-fav .cel-ico path:first-child {
+  fill: var(--primary-pale);
+  stroke: var(--primary);
+}
+body[data-mode="night"] .bnav-btn.active,
+body[data-mode="night"] .sb-btn.active {
+  color: #161423;
+}
+body[data-mode="night"] .bnav-btn.active .cel-ico .cel-fill,
+body[data-mode="night"] .sb-btn.active .cel-ico .cel-fill {
+  fill: rgba(22, 20, 35, 0.14);
+}
+
+
+

@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-v2-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-v2-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=17" />
+  <link rel="stylesheet" href="./styles.css?v=18" />
 </head>
 <body>
 
@@ -37,12 +37,12 @@
           <input type="password" id="cfg-pin" inputmode="text" autocomplete="current-password" placeholder="Introduce tu PIN" required />
         </div>
         <button type="submit" class="btn-primary" id="cfg-submit" style="width:100%;padding:12px;">
-          🔗 Conectar con mi Google Drive
+          <i data-ico="link" data-size="16"></i> Conectar con mi Google Drive
         </button>
       </form>
 
       <div class="setup-note">
-        🔒 <strong>Privacidad total:</strong> el enlace y el PIN se guardan únicamente en este dispositivo. Esta web no guarda ningún dato personal.
+        <i data-ico="lock" data-size="16"></i> <strong>Privacidad total:</strong> el enlace y el PIN se guardan únicamente en este dispositivo. Esta web no guarda ningún dato personal.
       </div>
     </div>
   </div>
@@ -54,23 +54,23 @@
     <aside class="sidebar" aria-label="Navegación principal">
       <div class="sb-brand"><img src="./icons/icon-v2-192.png" alt="Logo" /></div>
       <div class="sb-group">
-        <button class="sb-btn active" data-tab="overview" title="Resumen">✨</button>
-        <button class="sb-btn" data-tab="gym" title="Entreno">🏋️</button>
-        <button class="sb-btn" data-tab="cycle" title="Ciclo Menstrual">🌸</button>
-        <button class="sb-btn" data-tab="body" title="Báscula y Cintura">📊</button>
-        <button class="sb-btn" data-tab="steps" title="Pasos (NEAT)">👟</button>
-        <button class="sb-btn" data-tab="shop" title="Lista de la compra">🛒</button>
-        <button class="sb-btn" data-tab="recipes" title="Recetario Visual">📖</button>
-        <button class="sb-btn" data-tab="meditate" title="Meditación progresiva">🧘</button>
-        <button class="sb-btn" data-tab="vida" title="Vida: Plan, Rueda y Casa">🧭</button>
-        <button class="sb-btn" data-tab="diary" title="Cómo me siento">💛</button>
+        <button class="sb-btn active" data-tab="overview" title="Resumen"><i data-ico="hoy" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="gym" title="Entreno"><i data-ico="gym" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="cycle" title="Ciclo Menstrual"><i data-ico="cycle" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="body" title="Báscula y Cintura"><i data-ico="body" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="steps" title="Pasos (NEAT)"><i data-ico="steps" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="shop" title="Lista de la compra"><i data-ico="shop" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="recipes" title="Recetario Visual"><i data-ico="recipes" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="meditate" title="Meditación progresiva"><i data-ico="meditate" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="vida" title="Vida: Plan, Rueda y Casa"><i data-ico="compass" data-size="21"></i></button>
+        <button class="sb-btn" data-tab="diary" title="Cómo me siento"><i data-ico="diary" data-size="21"></i></button>
       </div>
       <div class="sb-group">
         <button class="sb-btn" id="sb-pause" title="Zona de Pausa · Calma antes de actuar"><svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="1.95"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg></button>
-        <button class="sb-btn" id="sb-night" title="Modo noche / día">🌙</button>
-        <button class="sb-btn" id="sb-library" title="Guías y PDFs de Drive">📁</button>
-        <a id="sb-sheet-link" class="sb-btn hidden" href="#" target="_blank" rel="noopener" title="Abrir mi Excel en Drive">📄</a>
-        <button class="sb-btn" id="sb-settings" title="Ajustes y colores">⚙️</button>
+        <button class="sb-btn" id="sb-night" title="Modo noche / día"><i data-ico="noche" data-size="21"></i></button>
+        <button class="sb-btn" id="sb-library" title="Guías y PDFs de Drive"><i data-ico="folder" data-size="21"></i></button>
+        <a id="sb-sheet-link" class="sb-btn hidden" href="#" target="_blank" rel="noopener" title="Abrir mi Excel en Drive"><i data-ico="doc" data-size="21"></i></a>
+        <button class="sb-btn" id="sb-settings" title="Ajustes y colores"><i data-ico="ajustes" data-size="21"></i></button>
       </div>
     </aside>
 
@@ -80,19 +80,19 @@
       <div class="top-strip">
         <span id="sync-pill" class="sync-pill"><span class="sync-dot"></span><span id="sync-txt">Cargando tu Drive...</span></span>
         <div class="top-actions">
-          <button id="btn-install" class="btn-install hidden">📲 Instalar App</button>
+          <button id="btn-install" class="btn-install hidden"><i data-ico="phone" data-size="16"></i> Instalar App</button>
           <button class="btn-pill-soft btn-pause-pill" id="btn-top-pause" aria-label="Abrir Zona de Pausa">
             <svg class="pause-svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.8 9v6M14.2 9v6" stroke-width="2"/><circle cx="12" cy="4" r="1.25" fill="currentColor" stroke="none"/></svg>
             <span>PAUSA · 90s</span>
           </button>
-          <button class="btn-pill-soft" id="btn-top-vida">🧭 Vida</button>
-          <button class="btn-pill-soft" id="btn-top-meditate">🧘 Meditar</button>
-          <button class="btn-pill-soft" id="btn-top-shop">🛒 Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
-          <button class="btn-pill-soft" id="btn-top-recipes">📖 Recetas</button>
-          <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener">📄 Excel</a>
-          <button class="btn-pill-soft" id="btn-night-toggle" title="Cambiar entre modo día y noche">🌙</button>
+          <button class="btn-pill-soft" id="btn-top-vida"><i data-ico="compass" data-size="16"></i> Vida</button>
+          <button class="btn-pill-soft" id="btn-top-meditate"><i data-ico="meditate" data-size="16"></i> Meditar</button>
+          <button class="btn-pill-soft" id="btn-top-shop"><i data-ico="shop" data-size="16"></i> Compra <span id="top-shop-count" class="shop-badge-num hidden">0</span></button>
+          <button class="btn-pill-soft" id="btn-top-recipes"><i data-ico="recipes" data-size="16"></i> Recetas</button>
+          <a id="btn-open-sheet" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener"><i data-ico="doc" data-size="16"></i> Excel</a>
+          <button class="btn-pill-soft" id="btn-night-toggle" title="Cambiar entre modo día y noche"><i data-ico="noche" data-size="18"></i></button>
           <button class="btn-pill-soft" id="btn-refresh" title="Actualizar datos y versión">↻</button>
-          <button class="btn-pill-soft" id="btn-settings">⚙️</button>
+          <button class="btn-pill-soft" id="btn-settings"><i data-ico="ajustes" data-size="18"></i></button>
         </div>
       </div>
 
@@ -113,7 +113,7 @@
                 <span>Zona de PAUSA · 90s</span>
               </button>
               <button class="btn-pill-dark" id="btn-next-workout">Empezar siguiente entreno →</button>
-              <button class="btn-pill-soft" id="btn-quick-diary">💛 Anotar cómo me siento</button>
+              <button class="btn-pill-soft" id="btn-quick-diary"><i data-ico="diary" data-size="16"></i> Anotar cómo me siento</button>
             </div>
           </div>
 
@@ -142,7 +142,7 @@
         <div class="astro-card" id="astro-card">
           <div class="astro-head">
             <div>
-              <div class="astro-kicker" id="astro-moon-line">🌔 Calculando fase lunar...</div>
+              <div class="astro-kicker" id="astro-moon-line"><i data-ico="moon_full" data-size="16"></i> Calculando fase lunar...</div>
               <div class="astro-sub">Cada día con su astro: se ilumina según cumples tus hábitos, agua, sueño, pasos o meditación.</div>
             </div>
             <span class="badge badge-glass" id="astro-week-pct">Semana en curso</span>
@@ -152,10 +152,10 @@
           <div class="astro-detail hidden" id="astro-detail"></div>
 
           <form class="brain-dump-bar" id="brain-dump-form">
-            <span class="bd-spark">✨</span>
+            <span class="bd-spark"><i data-ico="spark" data-size="16"></i></span>
             <input type="text" id="brain-dump-input" placeholder="Suelta aquí lo que tengas en la cabeza..." autocomplete="off" />
             <button type="submit" class="bd-add-btn">Guardar</button>
-            <button type="button" class="bd-inbox-pill" id="btn-open-inbox" title="Ver bandeja Sin fecha">🧺 <span id="inbox-count">0</span></button>
+            <button type="button" class="bd-inbox-pill" id="btn-open-inbox" title="Ver bandeja Sin fecha"><i data-ico="home" data-size="16"></i> <span id="inbox-count">0</span></button>
           </form>
         </div>
 
@@ -163,7 +163,7 @@
         <div class="cycle-glance" id="cycle-glance" title="Abrir mi ciclo menstrual">
           <div class="cg-left">
             <div class="cg-top">
-              <span class="cg-phase-pill empty" id="cg-pill">🌸 Ciclo menstrual</span>
+              <span class="cg-phase-pill empty" id="cg-pill"><i data-ico="cycle" data-size="16"></i> Ciclo menstrual</span>
               <span style="font-size:11.5px;font-weight:700;color:var(--muted);" id="cg-day-txt">Sin fecha aún</span>
             </div>
             <div class="cg-title" id="cg-title">Registra tu último periodo</div>
@@ -171,7 +171,7 @@
           </div>
           <div class="cg-mid" id="cg-bar-wrap">
             <div class="phase-bar-labels">
-              <span>🩸 Regla</span><span>🌱 Folicular</span><span>✨ Ovul.</span><span>🌙 Lútea</span>
+              <span><i data-ico="drop" data-size="16"></i> Regla</span><span><i data-ico="leaf" data-size="16"></i> Folicular</span><span><i data-ico="spark" data-size="16"></i> Ovul.</span><span><i data-ico="noche" data-size="16"></i> Lútea</span>
             </div>
             <div class="phase-track" id="cg-track"></div>
           </div>
@@ -186,7 +186,7 @@
           <div class="card card-olive" id="olive-steps-card" title="Ver detalle de pasos">
             <div>
               <div class="card-kicker" style="color:rgba(255,255,255,0.78);margin-bottom:6px;">
-                <span>👟 Actividad semanal (NEAT)</span>
+                <span><i data-ico="steps" data-size="16"></i> Actividad semanal (NEAT)</span>
                 <span class="badge badge-glass" id="olive-badge">Meta 8.000/d</span>
               </div>
               <div>
@@ -200,7 +200,7 @@
 
           <div class="card week-strip-card">
             <div class="card-kicker">
-              <span id="wk-strip-title">🏋️ Tu semana de fuerza</span>
+              <span id="wk-strip-title"><i data-ico="gym" data-size="16"></i> Tu semana de fuerza</span>
               <span class="badge badge-soft" id="wk-strip-badge">3×10</span>
             </div>
             <div class="wk-mini-grid" id="wk-mini-grid"></div>
@@ -211,7 +211,7 @@
         <div class="bento-bot">
           <div class="card fuel-card">
             <div class="card-kicker">
-              <span>✨ Cuidado diario &amp; Hidratación</span>
+              <span><i data-ico="spark" data-size="16"></i> Cuidado diario &amp; Hidratación</span>
               <span class="badge badge-ok" id="fuel-date-badge">Hoy</span>
             </div>
             <div class="fuel-split">
@@ -245,7 +245,7 @@
               <div class="sleep-ring-box" id="sleep-ring"></div>
               <div class="sleep-ctrl">
                 <div class="sleep-top">
-                  <strong>🌙 Sueño de anoche</strong>
+                  <strong><i data-ico="noche" data-size="16"></i> Sueño de anoche</strong>
                   <span class="sleep-delta" id="sleep-delta">Meta 8 h</span>
                 </div>
                 <div class="sleep-slider-row">
@@ -259,13 +259,13 @@
 
           <div class="card hub-card">
             <div class="card-kicker">
-              <span>🧭 Tu centro de bienestar</span>
+              <span><i data-ico="compass" data-size="16"></i> Tu centro de bienestar</span>
               <span style="font-size:11px;font-weight:700;color:var(--primary);">Todo en un lugar</span>
             </div>
             <div class="hub-grid-4">
               <button class="hub-tile" data-jump="vida">
                 <div>
-                  <span class="hub-ico" style="background:var(--primary-pale);">🧭</span>
+                  <span class="hub-ico" style="background:var(--primary-pale);"><i data-ico="compass" data-size="16"></i></span>
                   <h4>Plan, Rueda y Casa</h4>
                   <p>Semana, áreas y matriz 3×3</p>
                 </div>
@@ -273,7 +273,7 @@
               </button>
               <button class="hub-tile" data-jump="meditate">
                 <div>
-                  <span class="hub-ico" style="background:#EAE5FA;">🧘</span>
+                  <span class="hub-ico" style="background:#EAE5FA;"><i data-ico="meditate" data-size="16"></i></span>
                   <h4>Meditar</h4>
                   <p>Escalera 3 a 20 min</p>
                 </div>
@@ -281,7 +281,7 @@
               </button>
               <button class="hub-tile" id="hub-library-btn" data-jump="recipes">
                 <div>
-                  <span class="hub-ico" style="background:var(--accent-pale);">📖</span>
+                  <span class="hub-ico" style="background:var(--accent-pale);"><i data-ico="recipes" data-size="16"></i></span>
                   <h4>Recetario</h4>
                   <p>51 platos con foto</p>
                 </div>
@@ -289,7 +289,7 @@
               </button>
               <button class="hub-tile" data-jump="diary">
                 <div>
-                  <span class="hub-ico" style="background:var(--gold-pale);">🎨</span>
+                  <span class="hub-ico" style="background:var(--gold-pale);"><i data-ico="palette" data-size="16"></i></span>
                   <h4>Rueda Emocional</h4>
                   <p>Diario y mapa corporal</p>
                 </div>
@@ -297,7 +297,7 @@
               </button>
             </div>
             <div class="anchor-quote" id="anchor-quote">
-              <strong>💛 Tu última nota de autocuidado</strong>
+              <strong><i data-ico="diary" data-size="16"></i> Tu última nota de autocuidado</strong>
               <span id="anchor-quote-txt">Cargando tu diario...</span>
             </div>
           </div>
@@ -306,27 +306,27 @@
         <!-- Feature #5: Weekly Bulletin Summary Card -->
         <div class="bulletin-card" id="weekly-bulletin">
           <div class="card-kicker" style="margin-bottom:4px;">
-            <span>📈 Resumen de tu semana · Boletín</span>
+            <span><i data-ico="body" data-size="16"></i> Resumen de tu semana · Boletín</span>
             <span class="badge badge-soft" id="bul-week-badge">Semana activa</span>
           </div>
           <div class="bulletin-grid">
             <div class="bul-tile">
-              <div class="bt-l">🏋️ Fuerza semanal</div>
+              <div class="bt-l"><i data-ico="gym" data-size="16"></i> Fuerza semanal</div>
               <div class="bt-v" id="bul-gym">—</div>
               <div class="bt-s" id="bul-gym-sub">Tonelaje movido</div>
             </div>
             <div class="bul-tile">
-              <div class="bt-l">👟 Pasos (NEAT)</div>
+              <div class="bt-l"><i data-ico="steps" data-size="16"></i> Pasos (NEAT)</div>
               <div class="bt-v" id="bul-steps">—</div>
               <div class="bt-s" id="bul-steps-sub">% de tu meta</div>
             </div>
             <div class="bul-tile">
-              <div class="bt-l">💧 Hábitos &amp; Agua (7d)</div>
+              <div class="bt-l"><i data-ico="drop" data-size="16"></i> Hábitos &amp; Agua (7d)</div>
               <div class="bt-v" id="bul-habits">—</div>
               <div class="bt-s" id="bul-water-sub">Media de hidratación</div>
             </div>
             <div class="bul-tile">
-              <div class="bt-l">📊 Evolución &amp; Ciclo</div>
+              <div class="bt-l"><i data-ico="body" data-size="16"></i> Evolución &amp; Ciclo</div>
               <div class="bt-v" id="bul-body">—</div>
               <div class="bt-s" id="bul-cycle-sub">Contexto hormonal</div>
             </div>
@@ -337,17 +337,17 @@
           <div class="week-reflect-box">
             <div class="wr-grid">
               <div class="wr-field">
-                <label for="wr-keep">🌱 Qué quiero mantener esta semana</label>
+                <label for="wr-keep"><i data-ico="leaf" data-size="16"></i> Qué quiero mantener esta semana</label>
                 <textarea id="wr-keep" rows="2" placeholder="Ej. Cocinar bonito para cuidarme, salir a andar a mediodía, dormir 8 h..."></textarea>
               </div>
               <div class="wr-field">
-                <label for="wr-adjust">🔧 Qué ajusto la próxima semana</label>
+                <label for="wr-adjust"><i data-ico="ajustes" data-size="16"></i> Qué ajusto la próxima semana</label>
                 <textarea id="wr-adjust" rows="2" placeholder="Ej. Dejar la cena medio lista el domingo, bajar exigencia si hay mucho estudio..."></textarea>
               </div>
             </div>
             <div class="wr-foot">
-              <button type="button" class="btn-pill-soft" id="btn-go-wheel-from-bul">🕸️ Abrir Rueda de la Vida →</button>
-              <button type="button" class="btn-primary" id="btn-save-reflect">💾 Guardar revisión semanal</button>
+              <button type="button" class="btn-pill-soft" id="btn-go-wheel-from-bul"><i data-ico="radar" data-size="16"></i> Abrir Rueda de la Vida →</button>
+              <button type="button" class="btn-primary" id="btn-save-reflect"><i data-ico="save" data-size="16"></i> Guardar revisión semanal</button>
             </div>
           </div>
         </div>
@@ -368,7 +368,7 @@
               <select id="week-select"></select>
               <span id="week-badge" class="badge badge-soft"></span>
             </div>
-            <a id="manual-link" class="manual-link hidden" href="#" target="_blank" rel="noopener">📖 Manual Visual PDF ↗</a>
+            <a id="manual-link" class="manual-link hidden" href="#" target="_blank" rel="noopener"><i data-ico="recipes" data-size="16"></i> Manual Visual PDF ↗</a>
           </div>
           <div class="block-grid" id="block-grid"></div>
           <div class="prog-meta">
@@ -383,7 +383,7 @@
           <div class="rest-left">
             <div class="rest-clock" id="rest-clock">01:30</div>
             <div class="rest-meta">
-              <strong id="rest-title">⏱️ Cronómetro de descanso</strong>
+              <strong id="rest-title"><i data-ico="clock" data-size="16"></i> Cronómetro de descanso</strong>
               <span id="rest-sub">Toca un tiempo o el reloj en cada ejercicio</span>
             </div>
           </div>
@@ -397,10 +397,10 @@
           <div class="rest-prog"><div class="rest-prog-fill" id="rest-prog-fill" style="width:0%"></div></div>
         </div>
 
-        <div id="ex-list"><div class="loading-box">⏳ Leyendo tus bloques desde Google Drive...</div></div>
+        <div id="ex-list"><div class="loading-box"><i data-ico="clock" data-size="16"></i> Leyendo tus bloques desde Google Drive...</div></div>
 
         <div class="card" id="manuals-box" style="display:none;">
-          <div class="card-kicker"><span>📖 Todos tus manuales visuales de técnica</span></div>
+          <div class="card-kicker"><span><i data-ico="recipes" data-size="16"></i> Todos tus manuales visuales de técnica</span></div>
           <div class="manuals-grid" id="manuals-grid"></div>
         </div>
       </section>
@@ -465,7 +465,7 @@
           <div class="days-grid" id="days-grid"></div>
           <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <span id="steps-summary" style="font-size:12.5px;font-weight:700;color:var(--primary-dark);"></span>
-            <button class="btn-primary" id="btn-save-steps">💾 Guardar semana en Drive</button>
+            <button class="btn-primary" id="btn-save-steps"><i data-ico="save" data-size="16"></i> Guardar semana en Drive</button>
           </div>
         </div>
       </section>
@@ -480,8 +480,8 @@
         </div>
 
         <div class="sub-pill-bar" id="diary-mode-bar">
-          <button type="button" class="sub-pill active" data-dmode="wheel">🎨 Rueda de emociones</button>
-          <button type="button" class="sub-pill" data-dmode="quick">✍️ Nota rápida semanal</button>
+          <button type="button" class="sub-pill active" data-dmode="wheel"><i data-ico="palette" data-size="16"></i> Rueda de emociones</button>
+          <button type="button" class="sub-pill" data-dmode="quick"><i data-ico="feather" data-size="16"></i> Nota rápida semanal</button>
         </div>
 
         <!-- Guided 4-Step Emotional Wheel Flow -->
@@ -523,12 +523,12 @@
             <div class="emo-step-block">
               <div class="emo-step-title">4 · ¿Necesito gestionarlo para bajar la intensidad?</div>
               <div class="emo-manage-row">
-                <button type="button" class="emo-manage-btn active" data-manage="no">🌿 No, me basta con notarlo</button>
-                <button type="button" class="emo-manage-btn" data-manage="yes">🌊 Sí, necesito bajar revoluciones</button>
+                <button type="button" class="emo-manage-btn active" data-manage="no"><i data-ico="leaf" data-size="16"></i> No, me basta con notarlo</button>
+                <button type="button" class="emo-manage-btn" data-manage="yes"><i data-ico="wave" data-size="16"></i> Sí, necesito bajar revoluciones</button>
               </div>
               <div class="emo-calm-banner hidden" id="emo-calm-banner">
                 <span>Tu cuerpo agradece una pausa corta. Puedes hacer 3 minutos de respiración guiada ahora mismo.</span>
-                <button type="button" class="btn-pill-dark" id="btn-emo-go-meditate">🧘 3 min de calma ahora →</button>
+                <button type="button" class="btn-pill-dark" id="btn-emo-go-meditate"><i data-ico="meditate" data-size="16"></i> 3 min de calma ahora →</button>
               </div>
             </div>
 
@@ -537,14 +537,14 @@
                 <input type="checkbox" id="emo-mirror-weekly" checked />
                 <span>Guardar también resumen en mi diario semanal del Excel</span>
               </label>
-              <button type="button" class="btn-primary" id="btn-save-emotion">💛 Guardar en mi Drive</button>
+              <button type="button" class="btn-primary" id="btn-save-emotion"><i data-ico="diary" data-size="16"></i> Guardar en mi Drive</button>
             </div>
           </div>
 
           <!-- Patterns Card: Cuatro semanas & Lo que se repite -->
           <div class="card" id="emo-patterns-card">
             <div class="card-kicker">
-              <span>🔍 Lo que se repite (últimas 4 semanas)</span>
+              <span><i data-ico="search" data-size="16"></i> Lo que se repite (últimas 4 semanas)</span>
               <span class="badge badge-soft" id="emo-count-badge">0 registros</span>
             </div>
             <div id="emo-patterns-body" class="emo-patterns-body"></div>
@@ -558,11 +558,11 @@
         <div id="diary-quick-wrap" class="hidden">
           <div class="card">
             <div class="mood-row" id="mood-row">
-              <button type="button" class="mood-chip active" data-m="💛 Autocuidado">💛 Autocuidado</button>
-              <button type="button" class="mood-chip" data-m="⚡ Energía alta">⚡ Energía alta</button>
-              <button type="button" class="mood-chip" data-m="🌙 Buen descanso">🌙 Buen descanso</button>
-              <button type="button" class="mood-chip" data-m="🧠 Mente fresca">🧠 Mente fresca</button>
-              <button type="button" class="mood-chip" data-m="🌧️ Día flojo (cumplí)">🌧️ Día flojo (cumplí)</button>
+              <button type="button" class="mood-chip active" data-m="💛 Autocuidado"><i data-ico="diary" data-size="16"></i> Autocuidado</button>
+              <button type="button" class="mood-chip" data-m="⚡ Energía alta"><i data-ico="bolt" data-size="16"></i> Energía alta</button>
+              <button type="button" class="mood-chip" data-m="🌙 Buen descanso"><i data-ico="noche" data-size="16"></i> Buen descanso</button>
+              <button type="button" class="mood-chip" data-m="🧠 Mente fresca"><i data-ico="brain" data-size="16"></i> Mente fresca</button>
+              <button type="button" class="mood-chip" data-m="🌧️ Día flojo (cumplí)"><i data-ico="drop" data-size="16"></i> Día flojo (cumplí)</button>
             </div>
             <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
               <label style="font-size:12px;font-weight:700;color:var(--muted);">Semana:</label>
@@ -570,12 +570,12 @@
             </div>
             <textarea id="diary-text" rows="3" style="width:100%;" placeholder="Escribe cómo te sientes hoy con las comidas, tu cuerpo, tu sueño o tu ánimo..."></textarea>
             <div style="text-align:right;margin-top:10px;">
-              <button class="btn-primary" id="btn-save-diary">💛 Guardar en mi diario de Drive</button>
+              <button class="btn-primary" id="btn-save-diary"><i data-ico="diary" data-size="16"></i> Guardar en mi diario de Drive</button>
             </div>
           </div>
         </div>
 
-        <div class="card-kicker" style="margin:14px 4px 8px;"><span>📖 Notas semanales guardadas en tu Excel</span></div>
+        <div class="card-kicker" style="margin:14px 4px 8px;"><span><i data-ico="recipes" data-size="16"></i> Notas semanales guardadas en tu Excel</span></div>
         <div id="diary-list"></div>
       </section>
 
@@ -585,14 +585,14 @@
       <section id="tab-cycle" class="panel">
         <div class="section-head">
           <h2>Tu ciclo <em>menstrual</em></h2>
-          <p>Todo se guarda automáticamente en la pestaña «✨ Hábitos y Extras» de tu Excel de Drive.</p>
+          <p>Todo se guarda automáticamente en la pestaña «<i data-ico="spark" data-size="16"></i> Hábitos y Extras» de tu Excel de Drive.</p>
         </div>
 
         <div class="cycle-hero">
           <div class="cycle-hero-grid">
             <div>
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                <span class="badge badge-glass" id="cy-hero-phase">🌸 Sin registrar</span>
+                <span class="badge badge-glass" id="cy-hero-phase"><i data-ico="cycle" data-size="16"></i> Sin registrar</span>
                 <span style="font-size:12px;opacity:0.85;font-weight:700;" id="cy-hero-next"></span>
               </div>
               <div class="cycle-hero-num" id="cy-hero-day">Día —</div>
@@ -603,7 +603,7 @@
 
           <div style="margin-top:16px;">
             <div class="phase-bar-labels" style="color:rgba(255,255,255,0.8);">
-              <span>🩸 Menstrual</span><span>🌱 Folicular</span><span>✨ Ovulación</span><span>🌙 Lútea</span>
+              <span><i data-ico="drop" data-size="16"></i> Menstrual</span><span><i data-ico="leaf" data-size="16"></i> Folicular</span><span><i data-ico="spark" data-size="16"></i> Ovulación</span><span><i data-ico="noche" data-size="16"></i> Lútea</span>
             </div>
             <div class="phase-track" id="cy-hero-track" style="background:rgba(255,255,255,0.2);"></div>
           </div>
@@ -613,8 +613,8 @@
 
         <div class="card">
           <div class="controls-top" style="margin-bottom:6px;">
-            <h3 style="font-size:15px;font-weight:800;">🩸 Registrar inicio de periodo</h3>
-            <button type="button" class="btn-pill-dark" id="btn-period-today" style="background:#C23B60;">🩸 Me ha bajado hoy</button>
+            <h3 style="font-size:15px;font-weight:800;"><i data-ico="drop" data-size="16"></i> Registrar inicio de periodo</h3>
+            <button type="button" class="btn-pill-dark" id="btn-period-today" style="background:#C23B60;"><i data-ico="drop" data-size="16"></i> Me ha bajado hoy</button>
           </div>
           <p style="font-size:12px;color:var(--muted);">También puedes anotar la fecha de tu última regla (o ciclos anteriores) para ver tu fase real hoy.</p>
           <form id="cycle-form" class="cycle-form-row">
@@ -631,21 +631,21 @@
               <input type="number" id="cy-bleed" min="2" max="10" value="5" />
             </div>
             <div class="cycle-field" style="display:flex;align-items:flex-end;">
-              <button type="submit" class="btn-primary" style="width:100%;">💾 Guardar en Excel</button>
+              <button type="submit" class="btn-primary" style="width:100%;"><i data-ico="save" data-size="16"></i> Guardar en Excel</button>
             </div>
           </form>
         </div>
 
         <div class="card">
           <div class="card-kicker">
-            <span>💭 ¿Cómo notas el cuerpo hoy?</span>
+            <span><i data-ico="dialogo" data-size="16"></i> ¿Cómo notas el cuerpo hoy?</span>
             <span class="badge badge-soft">Se guarda en tu Drive</span>
           </div>
           <div class="symp-grid" id="cy-symp-grid"></div>
         </div>
 
         <div class="card">
-          <div class="card-kicker"><span>📅 Histórico de periodos (en tu Excel)</span></div>
+          <div class="card-kicker"><span><i data-ico="calendar" data-size="16"></i> Histórico de periodos (en tu Excel)</span></div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Fecha inicio</th><th>Duración estimada / real</th><th>Detalles</th><th></th></tr></thead>
@@ -668,7 +668,7 @@
           <div class="shop-actions-bar">
             <span class="shop-count-pill" id="shop-count-pill">0 productos marcados</span>
             <div class="shop-btn-row">
-              <button type="button" class="btn-pill-dark" id="btn-shop-generate">📲 Generar y copiar lista</button>
+              <button type="button" class="btn-pill-dark" id="btn-shop-generate"><i data-ico="phone" data-size="16"></i> Generar y copiar lista</button>
               <button type="button" class="btn-danger" id="btn-shop-reset" style="border-radius:99px;padding:8px 14px;">↺ Reiniciar lista</button>
             </div>
           </div>
@@ -676,9 +676,9 @@
           <!-- WhatsApp generated preview -->
           <div id="shop-wa-box" class="shop-whatsapp-box hidden">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:13px;color:var(--ok);">✅ Lista lista para pegar en WhatsApp</strong>
+              <strong style="font-size:13px;color:var(--ok);"><i data-ico="check" data-size="16"></i> Lista lista para pegar en WhatsApp</strong>
               <div style="display:flex;gap:6px;">
-                <button type="button" class="btn-pill-dark" id="btn-shop-copy-again" style="padding:6px 12px;font-size:12px;">📋 Copiar</button>
+                <button type="button" class="btn-pill-dark" id="btn-shop-copy-again" style="padding:6px 12px;font-size:12px;"><i data-ico="copy" data-size="16"></i> Copiar</button>
                 <button type="button" class="btn-pill-soft" id="btn-shop-close-wa" style="padding:5px 10px;">✕</button>
               </div>
             </div>
@@ -694,14 +694,14 @@
         <div id="shop-stores-list"></div>
 
         <div class="card">
-          <div class="card-kicker"><span>➕ Añadir un producto que no esté en los botones</span></div>
+          <div class="card-kicker"><span><i data-ico="plus" data-size="16"></i> Añadir un producto que no esté en los botones</span></div>
           <form id="shop-add-form" class="shop-add-grid">
             <input type="text" id="shop-new-name" placeholder="Ej. Aceitunas, Papel de cocina, Tofu..." required />
             <select id="shop-new-store">
-              <option value="fruteria">🥦 Frutería</option>
-              <option value="pescaderia">🐟 Pescadería</option>
-              <option value="carniceria">🥩 Carnicería</option>
-              <option value="mercadona" selected>🛒 Mercadona</option>
+              <option value="fruteria"><i data-ico="bowl" data-size="16"></i> Frutería</option>
+              <option value="pescaderia"><i data-ico="bowl" data-size="16"></i> Pescadería</option>
+              <option value="carniceria"><i data-ico="bowl" data-size="16"></i> Carnicería</option>
+              <option value="mercadona" selected><i data-ico="shop" data-size="16"></i> Mercadona</option>
             </select>
             <button type="submit" class="btn-primary">+ Añadir y marcar</button>
           </form>
@@ -717,21 +717,21 @@
             <h2>Recetario <em>visual</em></h2>
             <p>Todas tus recetas con foto, cantidades por persona, versión para dos y paso a paso.</p>
           </div>
-          <button type="button" class="btn-pill-soft" id="btn-open-drive-pdfs">📁 PDFs y Guías de Drive</button>
+          <button type="button" class="btn-pill-soft" id="btn-open-drive-pdfs"><i data-ico="folder" data-size="16"></i> PDFs y Guías de Drive</button>
         </div>
 
         <div class="rec-cat-bar">
           <button type="button" class="rec-cat-btn active" data-rcat="desayunos">
-            <span>🍳 Desayunos</span><span class="rc-cnt" id="rc-cnt-desayunos">8 recetas</span>
+            <span><i data-ico="bowl" data-size="16"></i> Desayunos</span><span class="rc-cnt" id="rc-cnt-desayunos">8 recetas</span>
           </button>
           <button type="button" class="rec-cat-btn" data-rcat="almuerzos">
-            <span>🍎 Almuerzos</span><span class="rc-cnt" id="rc-cnt-almuerzos">10 ideas</span>
+            <span><i data-ico="bowl" data-size="16"></i> Almuerzos</span><span class="rc-cnt" id="rc-cnt-almuerzos">10 ideas</span>
           </button>
           <button type="button" class="rec-cat-btn" data-rcat="comidas">
-            <span>🥗 Comidas</span><span class="rc-cnt" id="rc-cnt-comidas">20 recetas</span>
+            <span><i data-ico="bowl" data-size="16"></i> Comidas</span><span class="rc-cnt" id="rc-cnt-comidas">20 recetas</span>
           </button>
           <button type="button" class="rec-cat-btn" data-rcat="cenas">
-            <span>🌙 Cenas</span><span class="rc-cnt" id="rc-cnt-cenas">13 recetas</span>
+            <span><i data-ico="noche" data-size="16"></i> Cenas</span><span class="rc-cnt" id="rc-cnt-cenas">13 recetas</span>
           </button>
         </div>
 
@@ -739,15 +739,15 @@
           <input type="search" id="rec-search" placeholder="🔍 Buscar receta o ingrediente (boniato, huevos turcos, salmón, pollo...)" style="width:100%;" />
           <div class="rec-filter-row" id="rec-filter-row">
             <button type="button" class="rec-pill active" data-rfilt="all">Todas</button>
-            <button type="button" class="rec-pill" data-rfilt="boniato">🍠 Con boniato</button>
-            <button type="button" class="rec-pill" data-rfilt="rapida">⚡ Rápidas (≤15 min)</button>
-            <button type="button" class="rec-pill" data-rfilt="tupper">📦 Tupper / Batch</button>
-            <button type="button" class="rec-pill" data-rfilt="fav">❤️ Favoritas</button>
+            <button type="button" class="rec-pill" data-rfilt="boniato"><i data-ico="bowl" data-size="16"></i> Con boniato</button>
+            <button type="button" class="rec-pill" data-rfilt="rapida"><i data-ico="bolt" data-size="16"></i> Rápidas (≤15 min)</button>
+            <button type="button" class="rec-pill" data-rfilt="tupper"><i data-ico="box" data-size="16"></i> Tupper / Batch</button>
+            <button type="button" class="rec-pill" data-rfilt="fav"><i data-ico="diary" data-size="16"></i> Favoritas</button>
           </div>
         </div>
 
         <div class="rec-grid" id="rec-grid">
-          <div class="loading-box">⏳ Cargando tu recetario visual...</div>
+          <div class="loading-box"><i data-ico="clock" data-size="16"></i> Cargando tu recetario visual...</div>
         </div>
       </section>
 
@@ -776,7 +776,7 @@
           </div>
 
           <div class="med-live-prompt">
-            <strong id="med-cue-title">🪷 Antes de empezar</strong>
+            <strong id="med-cue-title"><i data-ico="cycle" data-size="16"></i> Antes de empezar</strong>
             <span id="med-cue-body">Apoya los pies en el suelo, suelta los hombros y pulsa «Empezar». Te iré guiando paso a paso con campana suave.</span>
           </div>
 
@@ -784,7 +784,7 @@
             <button type="button" class="med-start-btn" id="med-btn-start">▶ Empezar sesión</button>
             <button type="button" class="med-sec-btn hidden" id="med-btn-pause">⏸ Pausar</button>
             <button type="button" class="med-sec-btn hidden" id="med-btn-reset">↺ Reiniciar</button>
-            <button type="button" class="med-sec-btn" id="med-btn-voice" title="Activar o silenciar indicaciones habladas suaves">🔇 Solo campana</button>
+            <button type="button" class="med-sec-btn" id="med-btn-voice" title="Activar o silenciar indicaciones habladas suaves"><i data-ico="mute" data-size="16"></i> Solo campana</button>
             <button type="button" class="med-sec-btn" id="med-btn-log-manual" title="Registrar sesión sin usar el reloj">✓ Marcar hecha hoy</button>
           </div>
         </div>
@@ -792,7 +792,7 @@
         <!-- Progressive Habit Ladder -->
         <div class="card">
           <div class="card-kicker">
-            <span>🪜 Tu escalera progresiva de hábito</span>
+            <span><i data-ico="steps" data-size="16"></i> Tu escalera progresiva de hábito</span>
             <span class="badge badge-ok" id="med-next-goal">Nivel 1 · 3 min</span>
           </div>
           <p style="font-size:12px;color:var(--muted);margin-bottom:6px;" id="med-ladder-sub">Completa 5 sesiones de 3 minutos para desbloquear cómodamente los 5 minutos (puedes elegir cualquier duración cuando quieras).</p>
@@ -802,18 +802,18 @@
 
         <!-- Technique Selector (Lama Rinchen / David Lynch / NSDR) -->
         <div class="card">
-          <div class="card-kicker"><span>✨ Elige tu estilo de hoy</span></div>
+          <div class="card-kicker"><span><i data-ico="spark" data-size="16"></i> Elige tu estilo de hoy</span></div>
           <div class="med-style-grid" id="med-style-grid">
             <button type="button" class="med-style-btn active" data-mstyle="rinchen">
-              <strong>🪷 Calma Mental (Lama Rinchen)</strong>
+              <strong><i data-ico="cycle" data-size="16"></i> Calma Mental (Lama Rinchen)</strong>
               <span>Atención suave a la respiración. Si te distraes, sonríes y vuelves al ancla sin juzgarte.</span>
             </button>
             <button type="button" class="med-style-btn" data-mstyle="lynch">
-              <strong>🐟 Sin Esfuerzo / Mantra (David Lynch)</strong>
+              <strong><i data-ico="bowl" data-size="16"></i> Sin Esfuerzo / Mantra (David Lynch)</strong>
               <span>Suelta la concentración rígida y deja flotar suavemente una palabra tranquila («calma» o «so-hum»).</span>
             </button>
             <button type="button" class="med-style-btn" data-mstyle="nsdr">
-              <strong>🌙 Escaneo Corporal / NSDR</strong>
+              <strong><i data-ico="noche" data-size="16"></i> Escaneo Corporal / NSDR</strong>
               <span>Suelta tensión de pies a cabeza. Ideal como recarga corta por la tarde o antes de dormir.</span>
             </button>
           </div>
@@ -822,7 +822,7 @@
 
         <!-- Meditation History -->
         <div class="card">
-          <div class="card-kicker"><span>📅 Tus sesiones guardadas (en tu Excel de Drive)</span></div>
+          <div class="card-kicker"><span><i data-ico="calendar" data-size="16"></i> Tus sesiones guardadas (en tu Excel de Drive)</span></div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Fecha</th><th>Sesión</th></tr></thead>
@@ -842,16 +842,16 @@
         </div>
 
         <div class="sub-pill-bar" id="vida-sub-bar">
-          <button type="button" class="sub-pill active" data-vsub="wheel">🕸️ Rueda de la Vida</button>
-          <button type="button" class="sub-pill" data-vsub="casa">🏠 Casa (Matriz 3×3)</button>
-          <button type="button" class="sub-pill" data-vsub="plan">🧺 En la cabeza</button>
+          <button type="button" class="sub-pill active" data-vsub="wheel"><i data-ico="radar" data-size="16"></i> Rueda de la Vida</button>
+          <button type="button" class="sub-pill" data-vsub="casa"><i data-ico="home" data-size="16"></i> Casa (Matriz 3×3)</button>
+          <button type="button" class="sub-pill" data-vsub="plan"><i data-ico="home" data-size="16"></i> En la cabeza</button>
         </div>
 
         <!-- SUB-VIEW 1: 🧺 EN LA CABEZA (Notas rápidas sueltas, sin calendario) -->
         <div id="vsub-plan" class="hidden">
           <div class="card">
             <div class="card-kicker">
-              <span>🧺 En la cabeza · Notas e ideas sueltas</span>
+              <span><i data-ico="home" data-size="16"></i> En la cabeza · Notas e ideas sueltas</span>
               <span class="badge badge-soft" id="sin-fecha-cnt">0 notas</span>
             </div>
             <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Aquí se guardan los pensamientos e ideas rápidas que sueltas en la portada para despejar la mente.</p>
@@ -868,7 +868,7 @@
           <div class="card">
             <div class="controls-top" style="margin-bottom:6px;">
               <div>
-                <h3 style="font-size:16px;font-weight:800;">🕸️ Rueda de la Vida</h3>
+                <h3 style="font-size:16px;font-weight:800;"><i data-ico="radar" data-size="16"></i> Rueda de la Vida</h3>
                 <p style="font-size:12px;color:var(--muted);">Puntúa del 0 al 10 cómo sientes cada área este mes para ver tu equilibrio real de un vistazo.</p>
               </div>
               <select id="wheel-month-select" aria-label="Mes"></select>
@@ -882,28 +882,28 @@
             </div>
 
             <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-              <button type="button" class="btn-primary" id="btn-save-wheel">💾 Guardar Rueda del mes en Drive</button>
+              <button type="button" class="btn-primary" id="btn-save-wheel"><i data-ico="save" data-size="16"></i> Guardar Rueda del mes en Drive</button>
             </div>
           </div>
 
           <!-- Mirrored Weekly Reflection inside Wheel -->
           <div class="card">
             <div class="card-kicker">
-              <span>✨ Revisión de la semana</span>
+              <span><i data-ico="spark" data-size="16"></i> Revisión de la semana</span>
               <span class="badge badge-soft" id="wheel-ref-wk">Semana activa</span>
             </div>
             <div class="wr-grid">
               <div class="wr-field">
-                <label for="wr2-keep">🌱 Qué quiero mantener</label>
+                <label for="wr2-keep"><i data-ico="leaf" data-size="16"></i> Qué quiero mantener</label>
                 <textarea id="wr2-keep" rows="2" placeholder="Lo que te ha sentado bien esta semana..."></textarea>
               </div>
               <div class="wr-field">
-                <label for="wr2-adjust">🔧 Qué ajusto la próxima</label>
+                <label for="wr2-adjust"><i data-ico="ajustes" data-size="16"></i> Qué ajusto la próxima</label>
                 <textarea id="wr2-adjust" rows="2" placeholder="Un pequeño ajuste realista para mejorar..."></textarea>
               </div>
             </div>
             <div style="text-align:right;margin-top:10px;">
-              <button type="button" class="btn-primary" id="btn-save-reflect-2">💾 Guardar revisión semanal</button>
+              <button type="button" class="btn-primary" id="btn-save-reflect-2"><i data-ico="save" data-size="16"></i> Guardar revisión semanal</button>
             </div>
           </div>
         </div>
@@ -912,7 +912,7 @@
         <div id="vsub-casa" class="hidden">
           <div class="card">
             <div class="card-kicker">
-              <span>🏠 Arreglos, compras y mejoras de casa</span>
+              <span><i data-ico="home" data-size="16"></i> Arreglos, compras y mejoras de casa</span>
               <span class="badge badge-soft" id="casa-count-badge">0 pendientes</span>
             </div>
 
@@ -920,13 +920,13 @@
               <input type="text" id="casa-title-in" placeholder="Ej. Cambiar bombilla entrada, revisar armario cocina..." required style="grid-column:1 / -1;" />
               <select id="casa-prio-in" aria-label="Prioridad">
                 <option value="3">⬆️ Prioridad Alta</option>
-                <option value="2" selected>➡️ Prioridad Media</option>
+                <option value="2" selected>→ Prioridad Media</option>
                 <option value="1">⬇️ Prioridad Baja</option>
               </select>
               <select id="casa-urg-in" aria-label="Urgencia">
-                <option value="3">🔥 Urgente</option>
-                <option value="2" selected>⏳ Pronto</option>
-                <option value="1">🌿 Sin prisa</option>
+                <option value="3"><i data-ico="flame" data-size="16"></i> Urgente</option>
+                <option value="2" selected><i data-ico="clock" data-size="16"></i> Pronto</option>
+                <option value="1"><i data-ico="leaf" data-size="16"></i> Sin prisa</option>
               </select>
               <input type="number" id="casa-budget-in" min="0" step="1" placeholder="Presupuesto € (opc.)" />
               <input type="date" id="casa-due-in" aria-label="Fecha límite opcional" title="Si vence en menos de 7 días cuenta como urgente" />
@@ -953,18 +953,18 @@
                 <div class="casa-stat-big" id="casa-stat-pending">0 cosas pendientes</div>
                 <div class="casa-stat-budget" id="casa-stat-budget">Presupuesto previsto: 0 €</div>
                 <p class="casa-matrix-hint">Cuanto más arriba y a la derecha, antes conviene hacerlo. Los números indican el orden de la lista. Lo que vence en menos de 7 días sube automáticamente a <strong>Urgente</strong>.</p>
-                <button type="button" class="btn-pill-dark" id="btn-casa-whatsapp" style="width:100%;justify-content:center;margin-top:8px;">📲 Copiar lista de Casa para WhatsApp</button>
+                <button type="button" class="btn-pill-dark" id="btn-casa-whatsapp" style="width:100%;justify-content:center;margin-top:8px;"><i data-ico="phone" data-size="16"></i> Copiar lista de Casa para WhatsApp</button>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-kicker"><span>🔥 Primero</span></div>
+            <div class="card-kicker"><span><i data-ico="flame" data-size="16"></i> Primero</span></div>
             <div id="casa-list-first" class="casa-list"></div>
           </div>
 
           <div class="card">
-            <div class="card-kicker"><span>🌿 Cuando haya hueco</span></div>
+            <div class="card-kicker"><span><i data-ico="leaf" data-size="16"></i> Cuando haya hueco</span></div>
             <div id="casa-list-later" class="casa-list"></div>
           </div>
 
@@ -985,29 +985,29 @@
 
   <!-- Mobile Bottom Floating Dock -->
   <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Menú móvil">
-    <button class="bnav-btn active" data-tab="overview"><span class="ico">✨</span><span>Resumen</span></button>
-    <button class="bnav-btn" data-tab="gym"><span class="ico">🏋️</span><span>Entreno</span></button>
-    <button class="bnav-btn" data-tab="cycle"><span class="ico">🌸</span><span>Ciclo</span></button>
-    <button class="bnav-btn" data-tab="body"><span class="ico">📊</span><span>Cuerpo</span></button>
-    <button class="bnav-btn" data-tab="steps"><span class="ico">👟</span><span>Pasos</span></button>
-    <button class="bnav-btn" data-tab="diary"><span class="ico">💛</span><span>Diario</span></button>
+    <button class="bnav-btn active" data-tab="overview"><span class="ico"><i data-ico="hoy" data-size="21"></i></span><span>Resumen</span></button>
+    <button class="bnav-btn" data-tab="gym"><span class="ico"><i data-ico="gym" data-size="21"></i></span><span>Entreno</span></button>
+    <button class="bnav-btn" data-tab="cycle"><span class="ico"><i data-ico="cycle" data-size="21"></i></span><span>Ciclo</span></button>
+    <button class="bnav-btn" data-tab="body"><span class="ico"><i data-ico="body" data-size="21"></i></span><span>Cuerpo</span></button>
+    <button class="bnav-btn" data-tab="steps"><span class="ico"><i data-ico="steps" data-size="21"></i></span><span>Pasos</span></button>
+    <button class="bnav-btn" data-tab="diary"><span class="ico"><i data-ico="diary" data-size="21"></i></span><span>Diario</span></button>
   </nav>
 
   <!-- MODAL DE AJUSTES -->
   <div id="settings-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:800;">⚙️ Ajustes y colores</h3>
+        <h3 style="font-size:17px;font-weight:800;"><i data-ico="ajustes" data-size="16"></i> Ajustes y colores</h3>
         <button class="btn-pill-soft" id="btn-close-settings">✕ Cerrar</button>
       </div>
 
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">🌗 Ambiente de pantalla</div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;"><i data-ico="noche" data-size="16"></i> Ambiente de pantalla</div>
       <div class="mode-switch-row" style="margin-bottom:14px;">
-        <button type="button" class="mode-opt active" data-mode="day">☀️ Modo Día</button>
-        <button type="button" class="mode-opt" data-mode="night">🌙 Modo Noche chill</button>
+        <button type="button" class="mode-opt active" data-mode="day"><i data-ico="sun" data-size="16"></i> Modo Día</button>
+        <button type="button" class="mode-opt" data-mode="night"><i data-ico="noche" data-size="16"></i> Modo Noche chill</button>
       </div>
 
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">🎨 Estilo visual</div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:4px;"><i data-ico="palette" data-size="16"></i> Estilo visual</div>
       <div class="theme-grid">
         <button class="theme-opt" data-theme="editorial">
           <div class="swatch-row"><span class="swatch" style="background:#372B5A"></span><span class="swatch" style="background:#D4F257"></span><span class="swatch" style="background:#5B693F"></span></div>
@@ -1025,13 +1025,13 @@
 
       <div style="display:flex;flex-direction:column;gap:9px;">
         <button class="btn-pill-soft" id="btn-copy-device-link" style="justify-content:center;padding:11px;">
-          📋 Copiar enlace rápido para PC / otro móvil
+          <i data-ico="copy" data-size="16"></i> Copiar enlace rápido para PC / otro móvil
         </button>
         <a id="modal-sheet-link" class="btn-pill-soft hidden" href="#" target="_blank" rel="noopener" style="justify-content:center;padding:11px;">
-          📄 Abrir mi hoja de cálculo en Google Drive
+          <i data-ico="doc" data-size="16"></i> Abrir mi hoja de cálculo en Google Drive
         </a>
         <button class="btn-danger" id="btn-disconnect">
-          🔌 Cambiar enlace o PIN en este dispositivo
+          <i data-ico="plug" data-size="16"></i> Cambiar enlace o PIN en este dispositivo
         </button>
       </div>
     </div>
@@ -1041,7 +1041,7 @@
   <div id="library-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:480px;">
       <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:800;">📖 Mis Recetarios y Guías</h3>
+        <h3 style="font-size:17px;font-weight:800;"><i data-ico="recipes" data-size="16"></i> Mis Recetarios y Guías</h3>
         <button class="btn-pill-soft" id="btn-close-library">✕ Cerrar</button>
       </div>
       <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tus PDFs visuales y guías de Google Drive a 1 toque (guardados de forma privada en tu Excel).</p>
@@ -1052,7 +1052,7 @@
         <form id="lib-add-form" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
           <input type="text" id="lib-title" placeholder="Nombre (ej. 🍰 Postres saludables)" required />
           <input type="url" id="lib-url" placeholder="https://drive.google.com/..." required />
-          <button type="submit" class="btn-primary">💾 Guardar enlace en mi Drive</button>
+          <button type="submit" class="btn-primary"><i data-ico="save" data-size="16"></i> Guardar enlace en mi Drive</button>
         </form>
       </details>
     </div>
@@ -1068,7 +1068,7 @@
       <div class="rec-modal-body">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
           <span class="rec-tag" id="rm-tag"></span>
-          <button type="button" class="btn-pill-soft" id="rm-fav-btn">🤍 Favorita</button>
+          <button type="button" class="btn-pill-soft" id="rm-fav-btn"><i data-ico="diary" data-size="16"></i> Favorita</button>
         </div>
         <h3 class="rec-title" id="rm-title" style="font-size:26px;margin-bottom:8px;"></h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
@@ -1077,18 +1077,18 @@
           <span class="badge" style="background:var(--card);border:1px solid var(--border);color:var(--ink);" id="rm-time"></span>
         </div>
 
-        <div class="card-kicker" style="margin-bottom:6px;"><span>🥣 Ingredientes (por persona)</span></div>
+        <div class="card-kicker" style="margin-bottom:6px;"><span><i data-ico="bowl" data-size="16"></i> Ingredientes (por persona)</span></div>
         <ul class="rec-ing-list" id="rm-ings"></ul>
 
-        <div class="card-kicker" style="margin-bottom:6px;"><span>👩‍🍳 Preparación paso a paso</span></div>
+        <div class="card-kicker" style="margin-bottom:6px;"><span><i data-ico="bowl" data-size="16"></i> Preparación paso a paso</span></div>
         <div class="rec-prep-box" id="rm-prep"></div>
 
         <div class="rec-couple-box" id="rm-couple-box">
-          <strong>👥 Versión para dos:</strong> <span id="rm-couple"></span>
+          <strong><i data-ico="users" data-size="16"></i> Versión para dos:</strong> <span id="rm-couple"></span>
         </div>
 
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-pill-dark" id="rm-go-shop">🛒 Ir a Lista de la Compra</button>
+          <button type="button" class="btn-pill-dark" id="rm-go-shop"><i data-ico="shop" data-size="16"></i> Ir a Lista de la Compra</button>
           <button type="button" class="btn-pill-soft" id="rm-close-bottom">Cerrar</button>
         </div>
       </div>
@@ -1100,7 +1100,7 @@
     <div class="modal-box pause-modal-box">
       <div class="modal-head">
         <div>
-          <h3 style="font-size:18px;font-weight:800;">🫧 Zona de Pausa</h3>
+          <h3 style="font-size:18px;font-weight:800;"><i data-ico="pause" data-size="16"></i> Zona de Pausa</h3>
           <span style="font-size:11.5px;color:var(--muted);" id="pause-wins-txt">Para 90 segundos antes de actuar en automático</span>
         </div>
         <button class="btn-pill-soft" id="btn-close-pause">✕ Cerrar</button>
@@ -1108,10 +1108,10 @@
 
       <div class="pause-step-lbl">1 · ¿Qué está pasando ahora mismo?</div>
       <div class="pause-triggers" id="pause-triggers">
-        <button type="button" class="pause-trig active" data-ptrig="antojo">🍪 Antojo / comida</button>
-        <button type="button" class="pause-trig" data-ptrig="tabaco">🚬 Ganas de fumar</button>
-        <button type="button" class="pause-trig" data-ptrig="pareja">💬 Tensión / discusión</button>
-        <button type="button" class="pause-trig" data-ptrig="agobio">🌪️ Agobio mental</button>
+        <button type="button" class="pause-trig active" data-ptrig="antojo"><i data-ico="bowl" data-size="16"></i> Antojo / comida</button>
+        <button type="button" class="pause-trig" data-ptrig="tabaco"><i data-ico="flame" data-size="16"></i> Ganas de fumar</button>
+        <button type="button" class="pause-trig" data-ptrig="pareja"><i data-ico="dialogo" data-size="16"></i> Tensión / discusión</button>
+        <button type="button" class="pause-trig" data-ptrig="agobio"><i data-ico="spiral" data-size="16"></i> Agobio mental</button>
       </div>
 
       <!-- 90-Second Physiological Sigh Breathing Timer -->
@@ -1134,21 +1134,22 @@
       <input type="text" id="pause-need-in" placeholder="¿Qué necesito de verdad ahora? (descanso, desahogo, pausa, cariño...)" style="width:100%;margin-bottom:8px;" />
 
       <div class="pause-outcomes" id="pause-outcomes">
-        <button type="button" class="pause-out active" data-pout="🌊 Surfeé la ola">🌊 Surfeé la ola</button>
-        <button type="button" class="pause-out" data-pout="🌿 Elegí alternativa">🌿 Elegí alternativa</button>
-        <button type="button" class="pause-out" data-pout="💛 Decidí sin culpa">💛 Decidí sin culpa</button>
+        <button type="button" class="pause-out active" data-pout="Surfeé la ola"><i data-ico="wave" data-size="16"></i> Surfeé la ola</button>
+        <button type="button" class="pause-out" data-pout="Elegí alternativa"><i data-ico="leaf" data-size="16"></i> Elegí alternativa</button>
+        <button type="button" class="pause-out" data-pout="Decidí sin culpa"><i data-ico="diary" data-size="16"></i> Decidí sin culpa</button>
       </div>
 
       <div class="pause-foot">
-        <button type="button" class="btn-pill-soft" id="btn-pause-meditate">🧘 Seguir 3 min en calma</button>
-        <button type="button" class="btn-primary" id="btn-save-pause">💾 Guardar pausa en Drive</button>
+        <button type="button" class="btn-pill-soft" id="btn-pause-meditate"><i data-ico="meditate" data-size="16"></i> Seguir 3 min en calma</button>
+        <button type="button" class="btn-primary" id="btn-save-pause"><i data-ico="save" data-size="16"></i> Guardar pausa en Drive</button>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="./app.js?v=17"></script>
-  <script src="./life-modules.js?v=17"></script>
+  <script src="./icons.js?v=18"></script>
+  <script src="./app.js?v=18"></script>
+  <script src="./life-modules.js?v=18"></script>
 </body>
 </html>
