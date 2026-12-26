@@ -307,11 +307,22 @@ function syncExtrasFromData() {
   }
 }
 
+let initialGymSynced = false;
+
 async function loadData() {
   setSync("saving", "Sincronizando Drive...");
   try {
     appData = await apiGet();
     detectNextPending();
+    if (!initialGymSynced && nextPending) {
+      curWeek = nextPending.week;
+      curBlock = nextPending.block;
+      const ws = document.getElementById("week-select");
+      if (ws) ws.value = curWeek;
+      const dw = document.getElementById("diary-week");
+      if (dw) dw.value = curWeek;
+      initialGymSynced = true;
+    }
     syncExtrasFromData();
     setSync("", "Sincronizado con Drive");
     renderAll();
@@ -590,7 +601,9 @@ function renderGym() {
   if (!appData) return;
   const repsTarget = [8, 10, 12][(curWeek - 1) % 3];
   const bump = (curWeek - 1) % 3 === 0 && curWeek > 1;
-  document.getElementById("week-badge").textContent = "Objetivo: 3×" + repsTarget + (bump ? " · ⬆ ¡Sube peso!" : "");
+  const ws = document.getElementById("week-select");
+  if (ws && Number(ws.value) !== curWeek) ws.value = curWeek;
+  document.getElementById("week-badge").textContent = "Objetivo: 3 series × " + repsTarget + " reps" + (bump ? " · ⬆ ¡Sube peso!" : "");
 
   const pdfs = (appData.meta && appData.meta.pdfs) || {};
   const mLink = document.getElementById("manual-link");
@@ -620,10 +633,12 @@ function renderGym() {
     const meta = BLOCK_META[key];
     const exs = (appData.blocks && appData.blocks[key] && appData.blocks[key][curWeek]) || [];
     const done = exs.filter((e) => e.status === "✓ Hecho" || e.status === "⚡ Express").length;
+    const isNextNow = nextPending && curWeek === nextPending.week && key === nextPending.block && done < 4;
+    const statusTxt = done >= 4 ? "✓ Hecho" : (isNextNow ? "★ Toca hoy" : done + "/6");
     const btn = document.createElement("button");
     btn.className = "block-pill" + (key === curBlock ? " active" : "");
     btn.innerHTML =
-      '<div class="bt"><span>' + esc(meta.name) + '</span><span>' + (done >= 4 ? "✓" : done + "/6") + '</span></div>' +
+      '<div class="bt"><span>' + esc(meta.name) + '</span><span>' + statusTxt + '</span></div>' +
       '<div class="bs">' + esc(meta.day + " · " + meta.focus) + '</div>';
     btn.onclick = () => { curBlock = key; renderGym(); };
     bg.appendChild(btn);
@@ -643,18 +658,20 @@ function renderGym() {
       vol += ex.weight * (ex.reps[0] + ex.reps[1] + ex.reps[2]);
     }
     const t = (TECH[curBlock] && TECH[curBlock][idx]) || { m: "", s: "", e: "", o: "" };
+    const defaultRest = ((curBlock === "infA" || curBlock === "infB") && idx <= 1) ? 120 : (idx >= 4 ? 60 : 90);
+    const repsDisp = (ex.reps && ex.reps[0]) ? ex.reps[0] : repsTarget;
     const card = document.createElement("div");
     card.className = "ex-card" + (isDone ? " done" : isExp ? " express" : "");
     card.innerHTML =
       '<div class="ex-top">' +
         '<div class="ex-info">' +
           '<div class="ex-title-row"><span class="ex-num">' + (idx + 1) + '</span><span class="ex-name">' + esc(ex.name) + '</span></div>' +
-          '<div class="ex-sub">' + esc(t.m) + (ex.date ? ' · ✓ ' + esc(ex.date) : '') + '</div>' +
+          '<div class="ex-sub">' + esc(t.m) + ' · <strong>3 series × ' + esc(repsDisp) + ' reps</strong> · descanso ' + defaultRest + 's' + (ex.date ? ' · ✓ ' + esc(ex.date) : '') + '</div>' +
         '</div>' +
         '<div class="ex-actions">' +
           '<div class="wt-box">' +
             '<button class="wt-btn w-dec" aria-label="Bajar peso">−</button>' +
-            '<div class="wt-val"><div class="wt-kg">' + esc(String(ex.weight).replace(".", ",")) + ' kg</div><div class="wt-reps">3 × ' + esc(ex.reps[0]) + '</div></div>' +
+            '<div class="wt-val"><div class="wt-kg">' + esc(String(ex.weight).replace(".", ",")) + ' kg</div><div class="wt-reps">3 × ' + esc(repsDisp) + '</div></div>' +
             '<button class="wt-btn w-inc" aria-label="Subir peso">+</button>' +
           '</div>' +
           '<button type="button" class="timer-mini-btn" title="Iniciar descanso">' + ico('clock', 15) + '</button>' +
@@ -669,7 +686,6 @@ function renderGym() {
         '</div>' +
       '</details>';
 
-    const defaultRest = ((curBlock === "infA" || curBlock === "infB") && idx <= 1) ? 120 : (idx >= 4 ? 60 : 90);
     card.querySelector(".timer-mini-btn").onclick = () => {
       startRestTimer(defaultRest, ex.name);
     };

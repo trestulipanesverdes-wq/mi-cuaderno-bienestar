@@ -1,10 +1,10 @@
-const CACHE_NAME = "bienestar-pwa-v19";
+const CACHE_NAME = "bienestar-pwa-v20";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=18",
   "./icons.js?v=18",
-  "./app.js?v=18",
+  "./app.js?v=20",
   "./life-modules.js?v=19",
   "./manifest.json",
   "./icons/icon-v2-192.png",
